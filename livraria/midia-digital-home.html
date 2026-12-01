@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LIVRARIA DA PRAÇA - MÍDIA DIGITAL</title>
+</head>
+
+<body>
+
+    <h1>OLÁ, SEJA BEM-VINDO! 👋</h1>
+
+    <p>ESCOLHA QUAL ÁREA DA MÍDIA DIGITAL DESEJA ACESSAR</p>
+
+    <div class="botoes">
+
+        <!-- Botão Administração -->
+        <button class="btn admin" onclick="entrarSistema('admin')">
+            ⚙️ Administração
+        </button>
+
+        <!-- Botão Player -->
+        <button class="btn player" onclick="entrarSistema('player')">
+            ▶️ Player Digital
+        </button>
+
+    </div>
+
+    <script>
+        function entrarSistema(tipo) {
+
+            if (tipo === "admin") {
+                window.location.href = "MidiaDigital/admin.html";
+            }
+
+            if (tipo === "player") {
+                window.location.href = "MidiaDigital/player.html";
+            }
+
+        }
+    </script>
+
+
+<style>
+
+
+/* ----------------------------- */
+/* Corpo da página */
+/* ----------------------------- */
+
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+
+    background: url("../assets/home.jpg") center center / cover no-repeat;
+
+    margin: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 100vh;
+    flex-direction: column;
+
+    text-align: center;
+    color: #fff;
+
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sobreposição escura */
+
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0,0,0,0.5);
+
+    z-index: -1;
+}
+
+/* ----------------------------- */
+/* Título */
+/* ----------------------------- */
+
+h1 {
+    font-size: 48px;
+
+    color: #f3e8dd;
+
+    margin-bottom: 15px;
+
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+
+    position: relative;
+}
+
+/* ----------------------------- */
+/* Subtítulo */
+/* ----------------------------- */
+
+p {
+    font-size: 20px;
+
+    color: #efe4d6;
+
+    margin-bottom: 35px;
+
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+
+    position: relative;
+}
+
+/* ----------------------------- */
+/* Container dos botões */
+/* ----------------------------- */
+
+.botoes {
+    display: flex;
+
+    gap: 30px;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    position: relative;
+}
+
+/* ----------------------------- */
+/* Botões principais */
+/* ----------------------------- */
+
+.btn {
+    padding: 20px 60px;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    border: 2px solid rgba(255,255,255,0.15);
+
+    border-radius: 28px;
+
+    color: #fff;
+
+    cursor: pointer;
+
+    margin: 0 12px;
+
+    transition: all 0.4s ease,
+                transform 0.2s ease,
+                box-shadow 0.4s ease;
+
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+
+    position: relative;
+
+    overflow: hidden;
+
+    min-width: 260px;
+
+    text-align: center;
+
+    background-size: 200% 200%;
+}
+
+/* Efeito ao passar o mouse */
+
+.btn:hover {
+    transform: translateY(-5px) scale(1.05);
+
+    box-shadow: 0 18px 45px rgba(0,0,0,0.5);
+
+    filter: brightness(1.12);
+}
+
+/* ----------------------------- */
+/* Botão Administração */
+/* ----------------------------- */
+
+.admin {
+    background: linear-gradient(
+        135deg,
+        #7b1e2b,
+        #48121d,
+        #a83b4b
+    );
+
+    background-size: 200% 200%;
+
+    animation: gradientShiftAdmin 6s ease infinite;
+
+    box-shadow: 0 12px 30px rgba(123,30,43,0.6);
+}
+
+.admin:hover {
+    box-shadow: 0 18px 45px rgba(123,30,43,0.7);
+}
+
+/* ----------------------------- */
+/* Botão Player Digital */
+/* ----------------------------- */
+
+.player {
+    background: linear-gradient(
+        135deg,
+        #b08435,
+        #c79a45,
+        #e3bd70
+    );
+
+    background-size: 200% 200%;
+
+    animation: gradientShiftPlayer 6s ease infinite;
+
+    box-shadow: 0 12px 30px rgba(199,154,69,0.6);
+}
+
+.player:hover {
+    box-shadow: 0 18px 45px rgba(199,154,69,0.7);
+}
+
+/* ----------------------------- */
+/* Animações dos gradientes */
+/* ----------------------------- */
+
+@keyframes gradientShiftAdmin {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+
+}
+
+@keyframes gradientShiftPlayer {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+
+}
+
+/* ----------------------------- */
+/* Responsividade */
+/* ----------------------------- */
+
+@media (max-width: 768px) {
+
+    h1 {
+        font-size: 36px;
+    }
+
+    p {
+        font-size: 18px;
+        padding: 0 15px;
+    }
+
+    .btn {
+        padding: 16px 35px;
+
+        font-size: 20px;
+
+        min-width: 220px;
+    }
+
+    .botoes {
+        gap: 15px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    h1 {
+        font-size: 29px;
+    }
+
+    p {
+        font-size: 15px;
+    }
+
+    .botoes {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .btn {
+        width: 100%;
+        max-width: 300px;
+        min-width: unset;
+        margin: 0;
+    }
+
+}
+
+</style>
+
+</body>
+</html>

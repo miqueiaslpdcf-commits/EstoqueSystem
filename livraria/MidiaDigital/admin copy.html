@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração - Livraria</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bordo:#7b1e2b;
+ --bordo-dark:#5d1621;
+ --dourado:#c79a45;
+ --fundo:#f7f4f0;
+ --texto:#382d2a;
+ --branco:#fff;
+ --cinza:#817570;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:var(--fundo);
+ color:var(--texto);
+}
+header{
+ background:var(--bordo);
+ color:white;
+ padding:22px 30px;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+ border-bottom:4px solid var(--dourado);
+}
+header h1{font-size:23px}
+header p{font-size:12px;margin-top:5px;color:#ead9d2}
+main{max-width:1250px;margin:30px auto;padding:0 18px}
+.card{
+ background:white;border-radius:12px;
+ padding:22px;margin-bottom:20px;
+ box-shadow:0 3px 15px #382d2a0c;
+}
+h2{font-size:18px;margin-bottom:16px}
+input{
+ width:100%;padding:12px;border:1px solid #ddd;
+ border-radius:7px;font-size:14px;
+ margin:7px 0 14px;
+}
+label{font-size:13px;font-weight:bold}
+button{
+ border:0;border-radius:7px;padding:11px 16px;
+ cursor:pointer;font-weight:bold;font-size:13px;
+}
+.primario{background:var(--bordo);color:white}
+.primario:hover{background:var(--bordo-dark)}
+.secundario{background:#eee7df;color:var(--texto)}
+.sucesso{background:#e1f3e5;color:#226b35}
+.perigo{background:#f9e4e4;color:#9d2929}
+.acoes{display:flex;gap:9px;flex-wrap:wrap}
+.estatisticas{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin-bottom:20px;
+}
+.estatistica{
+ background:white;padding:20px;border-radius:10px;
+ border-left:4px solid var(--dourado);
+}
+.estatistica strong{display:block;font-size:27px;color:var(--bordo)}
+.estatistica span{font-size:12px;color:var(--cinza)}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+ padding:13px 11px;text-align:left;
+ border-bottom:1px solid #eee;font-size:13px;
+}
+th{background:#f7f1eb;color:var(--bordo)}
+.table-wrap{overflow-x:auto}
+.status{
+ display:inline-block;padding:5px 9px;
+ border-radius:20px;font-size:11px;font-weight:bold;
+}
+.ativo{background:#e1f3e5;color:#226b35}
+.inativo{background:#eee;color:#666}
+#login{max-width:420px;margin:70px auto}
+#painel{display:none}
+#mensagem{font-size:13px;margin-top:12px;color:var(--cinza)}
+#listaVazia{text-align:center;padding:30px;color:var(--cinza)}
+@media(max-width:650px){
+ header{padding:18px}
+ .estatisticas{grid-template-columns:1fr}
+ main{margin:18px auto}
+ .card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <h1>Livraria | Mídia Digital</h1>
+  <p>Painel de gerenciamento de conteúdos</p>
+ </div>
+ <button class="secundario" id="sair" onclick="sair()" style="display:none">
+  Sair
+ </button>
+</header>
+
+<main>
+
+<section id="login" class="card">
+ <h2>Acesso administrativo</h2>
+
+ <label>E-mail</label>
+ <input type="email" id="email" placeholder="Seu e-mail">
+
+ <label>Senha</label>
+ <input type="password" id="senha" placeholder="Sua senha">
+
+ <button class="primario" style="width:100%" onclick="entrar()">
+  Entrar no painel
+ </button>
+
+ <p id="mensagem"></p>
+</section>
+
+<section id="painel">
+
+ <div class="estatisticas">
+  <div class="estatistica">
+   <strong id="total">0</strong>
+   <span>Total de mídias</span>
+  </div>
+  <div class="estatistica">
+   <strong id="ativas">0</strong>
+   <span>Mídias ativas</span>
+  </div>
+  <div class="estatistica">
+   <strong id="videos">0</strong>
+   <span>Vídeos cadastrados</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Sincronização do Google Drive</h2>
+  <p style="font-size:13px;color:#817570;margin-bottom:15px">
+   Procure novos arquivos e atualize os registros das mídias.
+  </p>
+
+  <div class="acoes">
+   <button class="primario" onclick="sincronizar()">
+    Sincronizar agora
+   </button>
+   <button class="secundario" onclick="carregarMidias()">
+    Atualizar lista
+   </button>
+  </div>
+
+  <p id="mensagemSync"></p>
+ </div>
+
+ <div class="card">
+  <h2>Biblioteca de mídias</h2>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Título</th>
+      <th>Tipo</th>
+      <th>Duração (seg.)</th>
+      <th>Status</th>
+      <th>Ações</th>
+     </tr>
+    </thead>
+    <tbody id="tabela"></tbody>
+   </table>
+  </div>
+
+  <div id="listaVazia" style="display:none">
+   Nenhuma mídia encontrada.
+  </div>
+ </div>
+
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://bcvsdpkmhqurxqvzltso.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZvfkRAQxrErL0_KrNC4uuw_31PZQEr8";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let midias = [];
+
+async function verificarSessao(){
+ const {data} = await db.auth.getSession();
+
+ if(data.session){
+  mostrarPainel();
+ }else{
+  document.getElementById("login").style.display="block";
+  document.getElementById("painel").style.display="none";
+ }
+}
+
+async function entrar(){
+ const email=document.getElementById("email").value.trim();
+ const senha=document.getElementById("senha").value;
+ const mensagem=document.getElementById("mensagem");
+
+ mensagem.textContent="Verificando acesso...";
+
+ const {error}=await db.auth.signInWithPassword({
+  email,
+  password:senha
+ });
+
+ if(error){
+  mensagem.textContent="Não foi possível entrar: "+error.message;
+  return;
+ }
+
+ mostrarPainel();
+}
+
+async function sair(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+function mostrarPainel(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("painel").style.display="block";
+ document.getElementById("sair").style.display="block";
+ carregarMidias();
+}
+
+async function carregarMidias(){
+ const tabela=document.getElementById("tabela");
+ tabela.innerHTML="<tr><td colspan='5'>Carregando...</td></tr>";
+
+ const {data,error}=await db
+  .from("midias")
+  .select("*")
+  .order("titulo",{ascending:true});
+
+ if(error){
+  tabela.innerHTML="";
+  document.getElementById("mensagemSync").textContent=
+   "Erro ao consultar mídias: "+error.message;
+  return;
+ }
+
+ midias=data || [];
+
+ document.getElementById("total").textContent=midias.length;
+ document.getElementById("ativas").textContent=
+  midias.filter(m=>m.ativo).length;
+ document.getElementById("videos").textContent=
+  midias.filter(m=>m.tipo==="video").length;
+
+ document.getElementById("listaVazia").style.display=
+  midias.length?"none":"block";
+
+ tabela.innerHTML="";
+
+ midias.forEach(midia=>{
+  const tr=document.createElement("tr");
+
+  const titulo=document.createElement("td");
+  titulo.textContent=midia.titulo || "Sem título";
+
+  const tipo=document.createElement("td");
+  tipo.textContent=midia.tipo || "-";
+
+  const duracao=document.createElement("td");
+  const input=document.createElement("input");
+  input.type="number";
+  input.min="1";
+  input.max="3600";
+  input.value=midia.duracao_segundos || 10;
+  input.style.width="75px";
+  input.style.margin="0";
+  input.onchange=()=>atualizarDuracao(midia.id,input.value);
+  duracao.appendChild(input);
+
+  const status=document.createElement("td");
+  const badge=document.createElement("span");
+  badge.className="status "+(midia.ativo?"ativo":"inativo");
+  badge.textContent=midia.ativo?"Ativa":"Inativa";
+  status.appendChild(badge);
+
+  const acoes=document.createElement("td");
+  const botao=document.createElement("button");
+  botao.className=midia.ativo?"perigo":"sucesso";
+  botao.textContent=midia.ativo?"Desativar":"Ativar";
+  botao.onclick=()=>alternarStatus(midia);
+  acoes.appendChild(botao);
+
+  tr.append(titulo,tipo,duracao,status,acoes);
+  tabela.appendChild(tr);
+ });
+}
+
+async function atualizarDuracao(id,valor){
+ const duracao=Number(valor);
+
+ if(!Number.isFinite(duracao)||duracao<1||duracao>3600){
+  alert("Informe uma duração entre 1 e 3600 segundos.");
+  return;
+ }
+
+ const {error}=await db
+  .from("midias")
+  .update({duracao_segundos:duracao})
+  .eq("id",id);
+
+ if(error){
+  alert("Erro ao atualizar duração: "+error.message);
+  return;
+ }
+
+ document.getElementById("mensagemSync").textContent=
+  "Duração atualizada.";
+}
+
+async function alternarStatus(midia){
+ const {error}=await db
+  .from("midias")
+  .update({ativo:!midia.ativo})
+  .eq("id",midia.id);
+
+ if(error){
+  alert("Erro ao atualizar status: "+error.message);
+  return;
+ }
+
+ carregarMidias();
+}
+
+
+async function sincronizar(){
+ const mensagem = document.getElementById("mensagemSync");
+ const botao = document.querySelector(
+  'button[onclick="sincronizar()"]'
+ );
+
+ try {
+  botao.disabled = true;
+  botao.textContent = "Sincronizando...";
+  mensagem.textContent = "Verificando autenticação...";
+
+  // Verifica a sessão administrativa
+  let { data: { session }, error: erroSessao } =
+   await db.auth.getSession();
+
+  if (erroSessao) throw erroSessao;
+
+  if (!session) {
+   mensagem.textContent =
+    "Sua sessão expirou. Entre novamente no painel.";
+   return;
+  }
+
+  // Renova o token caso necessário
+  const { data: renovacao, error: erroRenovacao } =
+   await db.auth.refreshSession();
+
+  if (erroRenovacao) throw erroRenovacao;
+
+  session = renovacao.session;
+
+  if (!session?.access_token) {
+   throw new Error("Não foi possível obter o token de acesso.");
+  }
+
+  mensagem.textContent =
+   "Conectando ao Supabase e ao Google Drive...";
+
+  console.log("Iniciando sincronização:", {
+   usuario: session.user.email,
+   funcao: "sincronizar-drive"
+  });
+
+  // Executa a Edge Function
+  const { data, error } = await db.functions.invoke("sicronizar-drive", 
+  {
+    body: {},
+    headers: {
+     Authorization: `Bearer ${session.access_token}`
+    }
+   }
+  );
+
+  if (error) {
+   console.error("Erro completo da Edge Function:", error);
+
+   let detalhe = error.message;
+
+   if (error.context) {
+    try {
+     const resposta = error.context.clone();
+     const corpo = await resposta.text();
+     if (corpo) detalhe += " | Resposta: " + corpo;
+    } catch(e) {
+     console.error("Não foi possível ler a resposta:", e);
+    }
+   }
+
+   throw new Error(detalhe);
+  }
+
+  if (!data || !data.sucesso) {
+   throw new Error(
+    data?.erro || "A função não confirmou a sincronização."
+   );
+  }
+
+  mensagem.textContent =
+   "Sincronização concluída! " +
+   (data.totalProcessado ?? 0) +
+   " mídias processadas.";
+
+  await carregarMidias();
+
+ } catch(error) {
+  console.error("Falha na sincronização:", error);
+
+  mensagem.textContent =
+   "Erro na sincronização: " + error.message;
+
+ } finally {
+  botao.disabled = false;
+  botao.textContent = "Sincronizar agora";
+ }
+}
+
+verificarSessao();
+</script>
+
+</body>
+</html>

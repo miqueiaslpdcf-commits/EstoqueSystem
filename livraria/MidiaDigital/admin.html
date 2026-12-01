@@ -1,0 +1,2241 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração | Livraria da Praça</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bordo:#7b1e2b;
+ --bordo-dark:#5d1621;
+ --bordo-light:#f8edef;
+ --dourado:#c79a45;
+ --dourado-light:#f8f0df;
+ --fundo:#f7f4f0;
+ --texto:#382d2a;
+ --cinza:#817570;
+ --cinza-light:#eee9e4;
+ --branco:#fff;
+ --verde:#267447;
+ --verde-light:#e6f4eb;
+ --vermelho:#a52d35;
+ --vermelho-light:#fae9e9;
+ --sombra:0 8px 28px rgba(56,45,42,.055);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+
+body{
+ font-family:'DM Sans',Arial,sans-serif;
+
+ background:
+ linear-gradient(
+  rgba(0,0,0,.45),
+  rgba(0,0,0,.45)
+ ),
+ url("/assets/home2.png")
+ center center / cover no-repeat fixed;
+
+ color:var(--texto);
+ min-height:100vh;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+/* LOGIN */
+
+#login{
+ width:min(420px,calc(100% - 32px));
+ margin:8vh auto;
+ background:rgba(255,255,255,.97);
+ padding:38px;
+ border-radius:18px;
+ box-shadow:0 15px 50px rgba(0,0,0,.30);
+ border:1px solid rgba(255,255,255,.5);
+ backdrop-filter:blur(8px);
+}
+
+.login-logo {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.login-logo img {
+    max-width: 200px;
+    max-height: 100px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.login-subtitulo {
+    color: var(--preto);
+    font-size: 15px;
+    margin-bottom: 27px;
+    margin-left: 33px;
+}
+
+.campo{margin-bottom:17px}
+
+.campo label{
+ display:block;
+ font-size:12px;
+ font-weight:700;
+ margin-bottom:8px;
+}
+
+.campo input{
+ width:100%;
+ padding:13px 14px;
+ border:1px solid #e5ddd7;
+ border-radius:9px;
+ outline:none;
+ background:#fff;
+}
+
+.campo input:focus,
+.pesquisa input:focus,
+.filtro select:focus{
+ border-color:var(--dourado);
+ box-shadow:0 0 0 3px rgba(199,154,69,.12);
+}
+
+.btn{
+ border:0;
+ border-radius:9px;
+ padding:11px 16px;
+ font-size:12px;
+ font-weight:700;
+ transition:.2s;
+}
+
+.btn-primario{
+ background:var(--bordo);
+ color:white;
+}
+
+.btn-primario:hover{background:var(--bordo-dark)}
+
+.btn-secundario{
+ background:#f1ece7;
+ color:var(--texto);
+}
+
+.btn-secundario:hover{background:#e8dfd7}
+
+.btn-verde{
+ background:var(--verde-light);
+ color:var(--verde);
+}
+
+.btn-vermelho{
+ background:var(--vermelho-light);
+ color:var(--vermelho);
+}
+
+.btn-dourado{
+ background:var(--dourado-light);
+ color:#8b6426;
+}
+
+.btn-login{width:100%;padding:14px}
+
+#mensagem{
+ color:var(--vermelho);
+ font-size:12px;
+ margin-top:14px;
+ line-height:1.5;
+}
+
+/* ESTRUTURA PRINCIPAL */
+
+#painel{display:none;min-height:100vh}
+
+.layout{
+ display:flex;
+ min-height:100vh;
+}
+
+.sidebar{
+ width:250px;
+ flex-shrink:0;
+ background:var(--bordo-dark);
+ color:white;
+ display:flex;
+ flex-direction:column;
+ padding:25px 17px;
+ position:fixed;
+ inset:0 auto 0 0;
+ z-index:10;
+}
+
+.marca{
+ padding:4px 12px 27px;
+ border-bottom:1px solid rgba(255,255,255,.12);
+}
+
+.marca-icone{
+ width:43px;height:43px;
+ display:grid;place-items:center;
+ border-radius:12px;
+ background:rgba(199,154,69,.17);
+ color:var(--dourado);
+ font-size:22px;
+ margin-bottom:14px;
+}
+
+.marca h2{
+ font-family:'Playfair Display',serif;
+ font-size:19px;
+ font-weight:700;
+}
+
+.marca p{
+ color:#d9bfc1;
+ font-size:10px;
+ margin-top:5px;
+ letter-spacing:1.2px;
+ text-transform:uppercase;
+}
+
+.menu-titulo{
+ color:#c9aeb0;
+ font-size:9px;
+ font-weight:800;
+ letter-spacing:1.5px;
+ padding:27px 12px 12px;
+}
+
+.menu{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+
+.menu button{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ width:100%;
+ padding:13px 14px;
+ border:0;
+ border-radius:9px;
+ background:transparent;
+ color:#ead9d9;
+ text-align:left;
+ font-size:12px;
+ font-weight:600;
+ transition:.2s;
+}
+
+.menu button:hover{
+ background:rgba(255,255,255,.08);
+ color:white;
+}
+
+.menu button.ativo{
+ background:var(--dourado);
+ color:#382d2a;
+}
+
+.menu-icone{
+ width:20px;
+ text-align:center;
+ font-size:17px;
+}
+
+.sidebar-rodape{
+ margin-top:auto;
+ padding:18px 12px 4px;
+ border-top:1px solid rgba(255,255,255,.12);
+}
+
+.sidebar-rodape p{
+ color:#d9bfc1;
+ font-size:10px;
+ line-height:1.7;
+}
+
+.conteudo{
+ width:calc(100% - 250px);
+ margin-left:250px;
+ min-width:0;
+}
+
+.topbar{
+ height:76px;
+ background:white;
+ border-bottom:1px solid #eee8e2;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0 35px;
+ gap:15px;
+}
+
+.topbar h1{
+ font-size:18px;
+ font-weight:800;
+ color:var(--bordo-dark);
+}
+
+.topbar p{
+ color:var(--cinza);
+ font-size:11px;
+ margin-top:4px;
+}
+
+.usuario{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.usuario-avatar{
+ width:37px;height:37px;
+ border-radius:50%;
+ display:grid;place-items:center;
+ background:var(--bordo-light);
+ color:var(--bordo);
+ font-weight:800;
+ font-size:13px;
+}
+
+.usuario-info strong{
+ display:block;
+ font-size:11px;
+}
+
+.usuario-info span{
+ color:var(--cinza);
+ font-size:10px;
+}
+
+.btn-sair{
+ border:1px solid #eadfda;
+ background:white;
+ color:var(--cinza);
+ border-radius:8px;
+ padding:9px 12px;
+ font-size:11px;
+ font-weight:700;
+}
+
+.btn-sair:hover{
+ background:var(--bordo-light);
+ color:var(--bordo);
+}
+
+.area{
+ max-width:1450px;
+ padding:32px 35px 50px;
+ margin:auto;
+}
+
+.pagina{display:none}
+.pagina.ativa{display:block}
+
+.titulo-pagina{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+ margin-bottom:25px;
+}
+
+.titulo-pagina h2{
+ font-family:'Playfair Display',serif;
+ font-size:25px;
+ color:var(--bordo-dark);
+}
+
+.titulo-pagina p{
+ color:var(--cinza);
+ font-size:12px;
+ margin-top:6px;
+}
+
+/* DASHBOARD */
+
+.estatisticas{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
+ margin-bottom:25px;
+}
+
+.estatistica{
+ background:white;
+ padding:22px;
+ border-radius:13px;
+ box-shadow:var(--sombra);
+ border:1px solid #f0eae4;
+ position:relative;
+ overflow:hidden;
+}
+
+.estatistica-topo{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:17px;
+}
+
+.estatistica-icone{
+ width:40px;height:40px;
+ display:grid;place-items:center;
+ border-radius:11px;
+ font-size:19px;
+}
+
+.icone-bordo{background:var(--bordo-light);color:var(--bordo)}
+.icone-dourado{background:var(--dourado-light);color:#946c2c}
+.icone-verde{background:var(--verde-light);color:var(--verde)}
+.icone-cinza{background:#f0eeec;color:#766c67}
+
+.estatistica strong{
+ display:block;
+ font-size:29px;
+ color:var(--texto);
+ font-weight:800;
+}
+
+.estatistica span{
+ display:block;
+ color:var(--cinza);
+ font-size:11px;
+ margin-top:5px;
+}
+
+.dashboard-grid{
+ display:grid;
+ grid-template-columns:1.2fr .8fr;
+ gap:18px;
+}
+
+.painel-card{
+ background:white;
+ border-radius:13px;
+ padding:23px;
+ box-shadow:var(--sombra);
+ border:1px solid #f0eae4;
+ margin-bottom:20px;
+}
+
+.painel-card h3{
+ font-size:14px;
+ color:var(--bordo-dark);
+ margin-bottom:7px;
+}
+
+.painel-card .descricao{
+ font-size:11px;
+ color:var(--cinza);
+ line-height:1.6;
+}
+
+.atalhos{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-top:20px;
+}
+
+.atalho{
+ border:1px solid #eee5df;
+ background:#fffdfb;
+ border-radius:10px;
+ padding:16px;
+ text-align:left;
+ transition:.2s;
+}
+
+.atalho:hover{
+ border-color:var(--dourado);
+ transform:translateY(-2px);
+}
+
+.atalho .atalho-icone{
+ font-size:21px;
+ display:block;
+ margin-bottom:11px;
+}
+
+.atalho strong{
+ display:block;
+ font-size:12px;
+ color:var(--bordo-dark);
+}
+
+.atalho span{
+ display:block;
+ font-size:10px;
+ color:var(--cinza);
+ margin-top:5px;
+}
+
+.distribuicao{margin-top:20px}
+
+.barra-info{
+ display:flex;
+ justify-content:space-between;
+ font-size:11px;
+ margin-bottom:8px;
+}
+
+.barra-info strong{color:var(--texto)}
+.barra-info span{color:var(--cinza)}
+
+.barra-fundo{
+ height:9px;
+ border-radius:20px;
+ background:#f0ece8;
+ overflow:hidden;
+ margin-bottom:17px;
+}
+
+.barra-preenchida{
+ height:100%;
+ width:0;
+ border-radius:20px;
+ transition:width .4s;
+}
+
+.barra-video{background:var(--bordo)}
+.barra-imagem{background:var(--dourado)}
+.barra-ativo{background:var(--verde)}
+
+.resumo-sync{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ background:#fbf7f0;
+ border:1px solid #f0e5d4;
+ padding:16px;
+ border-radius:10px;
+ margin-top:18px;
+}
+
+.resumo-sync-icone{
+ width:38px;height:38px;
+ display:grid;place-items:center;
+ background:var(--dourado-light);
+ border-radius:10px;
+ font-size:18px;
+}
+
+.resumo-sync strong{
+ font-size:12px;
+ display:block;
+}
+
+.resumo-sync span{
+ font-size:10px;
+ color:var(--cinza);
+ display:block;
+ margin-top:4px;
+}
+
+/* BIBLIOTECA */
+
+.biblioteca-toolbar{
+ background:white;
+ border:1px solid #f0eae4;
+ border-radius:13px;
+ padding:18px;
+ box-shadow:var(--sombra);
+ margin-bottom:20px;
+}
+
+.filtros{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.pesquisa{
+ flex:1;
+ min-width:220px;
+ position:relative;
+}
+
+.pesquisa input{
+ width:100%;
+ padding:12px 14px 12px 39px;
+ border:1px solid #e7dfd9;
+ border-radius:9px;
+ outline:none;
+ font-size:12px;
+}
+
+.pesquisa-icone{
+ position:absolute;
+ left:13px;
+ top:50%;
+ transform:translateY(-50%);
+ color:var(--cinza);
+ font-size:16px;
+}
+
+.filtro select{
+ min-width:140px;
+ padding:12px;
+ border:1px solid #e7dfd9;
+ border-radius:9px;
+ background:white;
+ color:var(--texto);
+ outline:none;
+ font-size:11px;
+}
+
+.resultado-info{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:15px;
+ padding-top:13px;
+ border-top:1px solid #f0ece8;
+ color:var(--cinza);
+ font-size:10px;
+}
+
+.grade-midias{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:17px;
+}
+
+.midia-card{
+ background:white;
+ border:1px solid #eee8e2;
+ border-radius:13px;
+ overflow:hidden;
+ box-shadow:var(--sombra);
+ transition:.2s;
+ min-width:0;
+}
+
+.midia-card:hover{
+ transform:translateY(-3px);
+ box-shadow:0 12px 30px rgba(56,45,42,.09);
+}
+
+.midia-preview{
+ height:145px;
+ background:linear-gradient(135deg,#5d1621,#8e3541);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ position:relative;
+ overflow:hidden;
+}
+
+.midia-preview.imagem{
+ background:linear-gradient(135deg,#a77c37,#d4b36e);
+}
+
+.midia-preview.outro{
+ background:linear-gradient(135deg,#6d625c,#a79b8f);
+}
+
+.midia-preview::before{
+ content:"";
+ position:absolute;
+ width:190px;height:190px;
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:50%;
+}
+
+.midia-preview::after{
+ content:"";
+ position:absolute;
+ width:125px;height:125px;
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:50%;
+}
+
+.preview-icone{
+ color:rgba(255,255,255,.93);
+ font-size:43px;
+ z-index:1;
+}
+
+.preview-tipo{
+ position:absolute;
+ top:12px;left:12px;
+ z-index:2;
+ padding:5px 9px;
+ border-radius:20px;
+ background:rgba(255,255,255,.18);
+ color:white;
+ font-size:9px;
+ font-weight:800;
+ text-transform:uppercase;
+ letter-spacing:.5px;
+ backdrop-filter:blur(5px);
+}
+
+.preview-status{
+ position:absolute;
+ top:12px;right:12px;
+ z-index:2;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:9px;
+ font-weight:800;
+}
+
+.preview-status.ativo{
+ background:#e5f5e9;
+ color:#226b35;
+}
+
+.preview-status.inativo{
+ background:#f0ece8;
+ color:#746a65;
+}
+
+.midia-conteudo{padding:16px}
+
+.midia-titulo{
+ color:var(--texto);
+ font-size:13px;
+ font-weight:800;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+ min-height:39px;
+}
+
+.midia-meta{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ color:var(--cinza);
+ font-size:10px;
+ margin-top:11px;
+ padding-bottom:13px;
+ border-bottom:1px solid #f0ece8;
+}
+
+.midia-acoes{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ margin-top:13px;
+}
+
+.duracao-campo{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ flex:1;
+}
+
+.duracao-campo label{
+ font-size:9px;
+ color:var(--cinza);
+ white-space:nowrap;
+}
+
+.duracao-campo input{
+ width:62px;
+ padding:8px 5px;
+ border:1px solid #e8dfd9;
+ border-radius:7px;
+ outline:none;
+ font-size:11px;
+ text-align:center;
+}
+
+.midia-acoes button{
+ padding:8px 10px;
+ font-size:10px;
+ white-space:nowrap;
+}
+
+.lista-vazia{
+ background:white;
+ border:1px dashed #d9cec6;
+ border-radius:13px;
+ padding:55px 20px;
+ text-align:center;
+ color:var(--cinza);
+ grid-column:1/-1;
+}
+
+.lista-vazia strong{
+ display:block;
+ color:var(--bordo-dark);
+ font-size:14px;
+ margin-bottom:7px;
+}
+
+.lista-vazia span{font-size:11px}
+
+/* SINCRONIZAÇÃO */
+
+.sync-destaque{
+ background:linear-gradient(120deg,var(--bordo-dark),var(--bordo));
+ color:white;
+ padding:30px;
+ border-radius:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
+ margin-bottom:20px;
+}
+
+.sync-destaque h3{
+ font-family:'Playfair Display',serif;
+ font-size:22px;
+ margin-bottom:8px;
+}
+
+.sync-destaque p{
+ color:#ead9d9;
+ font-size:11px;
+ line-height:1.6;
+ max-width:490px;
+}
+
+.sync-destaque .btn{
+ background:var(--dourado);
+ color:#382d2a;
+ white-space:nowrap;
+}
+
+.sync-destaque .btn:hover{background:#d9b76e}
+
+.sync-status{
+ background:white;
+ padding:22px;
+ border:1px solid #eee8e2;
+ border-radius:13px;
+ box-shadow:var(--sombra);
+}
+
+.sync-status h3{
+ font-size:13px;
+ color:var(--bordo-dark);
+ margin-bottom:10px;
+}
+
+#mensagemSync{
+ color:var(--cinza);
+ font-size:12px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+
+.sync-observacao{
+ margin-top:20px;
+ background:#fbf7f0;
+ border:1px solid #f0e5d4;
+ border-radius:10px;
+ padding:15px;
+ font-size:11px;
+ color:#786342;
+ line-height:1.7;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width:1100px){
+ .estatisticas{grid-template-columns:repeat(2,1fr)}
+ .grade-midias{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:800px){
+ .sidebar{
+  width:100%;
+  height:auto;
+  position:relative;
+  padding:13px 15px;
+ }
+
+ .layout{display:block}
+
+ .marca{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 4px 12px;
+ }
+
+ .marca-icone{
+  width:36px;height:36px;
+  margin:0;
+  font-size:18px;
+ }
+
+ .marca h2{font-size:16px}
+ .marca p{font-size:8px}
+
+ .menu-titulo,.sidebar-rodape{display:none}
+
+ .menu{
+  flex-direction:row;
+  overflow-x:auto;
+  gap:7px;
+  padding-top:11px;
+ }
+
+ .menu button{
+  width:auto;
+  white-space:nowrap;
+  padding:10px 12px;
+  font-size:10px;
+ }
+
+ .menu-icone{font-size:14px;width:auto}
+
+ .conteudo{
+  width:100%;
+  margin-left:0;
+ }
+
+ .topbar{
+  height:65px;
+  padding:0 20px;
+ }
+
+ .area{padding:24px 20px 40px}
+ .dashboard-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:560px){
+ #login{padding:27px;margin-top:35px}
+
+ .topbar{padding:0 15px}
+ .topbar h1{font-size:14px}
+ .topbar p{font-size:9px}
+
+ .usuario-info{display:none}
+ .usuario-avatar{display:none}
+
+ .area{padding:22px 14px 35px}
+
+ .titulo-pagina h2{font-size:22px}
+ .estatisticas{gap:10px}
+ .estatistica{padding:16px}
+ .estatistica strong{font-size:24px}
+ .estatistica span{font-size:10px}
+
+ .grade-midias{grid-template-columns:1fr}
+ .midia-preview{height:155px}
+
+ .filtros{align-items:stretch}
+ .pesquisa{min-width:100%;flex-basis:100%}
+ .filtro{flex:1}
+ .filtro select{width:100%;min-width:0}
+
+ .sync-destaque{
+  padding:22px;
+  align-items:flex-start;
+  flex-direction:column;
+ }
+
+ .sync-destaque h3{font-size:19px}
+ .sync-destaque .btn{width:100%}
+
+ .atalhos{grid-template-columns:1fr 1fr}
+ .painel-card{padding:18px}
+}
+
+
+
+
+/* ORDEM DE REPRODUÇÃO */
+
+.item-ordem {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px;
+    border:1px solid #eee8e2;
+    border-radius:10px;
+    margin-top:10px;
+    background:#fffdfb;
+    transition:.2s;
+}
+
+.item-ordem:hover {
+    border-color:var(--dourado);
+    background:#fffaf1;
+}
+
+.numero-ordem {
+    width:35px;
+    height:35px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:var(--bordo-light);
+    color:var(--bordo);
+    font-weight:800;
+    font-size:13px;
+}
+
+.info-ordem {
+    flex:1;
+    min-width:0;
+}
+
+.info-ordem strong {
+    display:block;
+    font-size:12px;
+    color:var(--texto);
+    overflow-wrap:anywhere;
+}
+
+.info-ordem span {
+    display:block;
+    margin-top:5px;
+    font-size:10px;
+    color:var(--cinza);
+}
+
+.acoes-ordem {
+    display:flex;
+    gap:5px;
+    flex-shrink:0;
+}
+
+.btn-ordem {
+    width:34px;
+    height:34px;
+    border:1px solid #eadfda;
+    border-radius:8px;
+    background:white;
+    color:var(--bordo);
+    font-size:16px;
+    font-weight:800;
+}
+
+.btn-ordem:hover {
+    background:var(--bordo);
+    color:white;
+}
+
+.btn-ordem:disabled {
+    opacity:.25;
+    cursor:not-allowed;
+}
+
+.item-ordem.inativa {
+    opacity:.55;
+}
+
+@media(max-width:560px) {
+    .item-ordem {
+        gap:8px;
+        padding:10px;
+    }
+
+    .info-ordem strong {
+        font-size:11px;
+    }
+
+    .btn-ordem {
+        width:30px;
+        height:32px;
+    }
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<section id="login">
+ <div class="login-logo">
+    <img src="/assets/logo2.jpg" alt="Livraria da Praça">
+</div>
+ <p class="login-subtitulo">Acesso Administrativo de Mídia Digital</p>
+
+ <div class="campo">
+  <label for="email">E-mail</label>
+  <input type="email" id="email" placeholder="Seu e-mail" autocomplete="username">
+ </div>
+
+ <div class="campo">
+  <label for="senha">Senha</label>
+  <input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password">
+ </div>
+
+ <button class="btn btn-primario btn-login" id="btnLogin" onclick="entrar()">
+  Entrar no painel
+ </button>
+
+ <p id="mensagem"></p>
+</section>
+
+
+<!-- PAINEL -->
+
+<section id="painel">
+ <div class="layout">
+
+  <!-- MENU LATERAL -->
+
+  <aside class="sidebar">
+
+   <div class="marca">
+    <div class="marca-icone">✦</div>
+    <div>
+     <h2>Livraria da Praça</h2>
+     <p>Mídia Digital</p>
+    </div>
+   </div>
+
+   <div class="menu-titulo">GERENCIAMENTO</div>
+
+   <nav class="menu">
+    <button class="ativo" data-pagina="dashboard" onclick="abrirPagina('dashboard',this)">
+     <span class="menu-icone">▦</span>
+     Dashboard
+    </button>
+
+    <button data-pagina="biblioteca" onclick="abrirPagina('biblioteca',this)">
+     <span class="menu-icone">▧</span>
+     Biblioteca
+    </button>
+
+    <button data-pagina="sincronizacao" onclick="abrirPagina('sincronizacao',this)">
+     <span class="menu-icone">⟳</span>
+     Sincronização
+    </button>
+
+    <button data-pagina="ordem" onclick="abrirPagina('ordem',this)">
+    <span class="menu-icone">⇅</span>
+    Ordem de Reprodução
+    </button>
+
+   </nav>
+
+   <div class="sidebar-rodape">
+    <p>Livraria da Praça<br>Central de gerenciamento de conteúdos</p>
+   </div>
+
+  </aside>
+
+
+  <!-- CONTEÚDO -->
+
+  <div class="conteudo">
+
+   <header class="topbar">
+    <div>
+     <h1 id="tituloTopo">Dashboard</h1>
+     <p>Painel de gerenciamento de conteúdos</p>
+    </div>
+
+    <div class="usuario">
+     <div class="usuario-avatar">LP</div>
+     <div class="usuario-info">
+      <strong>Administrador</strong>
+      <span>Área administrativa</span>
+     </div>
+     <button class="btn-sair" onclick="sair()">Sair ↗</button>
+    </div>
+   </header>
+
+
+   <main class="area">
+
+    <!-- DASHBOARD -->
+
+    <section class="pagina ativa" id="pagina-dashboard">
+
+     <div class="titulo-pagina">
+      <div>
+       <h2>Visão geral</h2>
+       <p>Acompanhe os conteúdos da sua programação digital.</p>
+      </div>
+
+      <button class="btn btn-secundario" onclick="carregarMidias()">
+       ↻ Atualizar dados
+      </button>
+     </div>
+
+     <div class="estatisticas">
+
+      <div class="estatistica">
+       <div class="estatistica-topo">
+        <div class="estatistica-icone icone-bordo">▧</div>
+       </div>
+       <strong id="total">0</strong>
+       <span>Total de mídias cadastradas</span>
+      </div>
+
+      <div class="estatistica">
+       <div class="estatistica-topo">
+        <div class="estatistica-icone icone-verde">✓</div>
+       </div>
+       <strong id="ativas">0</strong>
+       <span>Mídias ativas</span>
+      </div>
+
+      <div class="estatistica">
+       <div class="estatistica-topo">
+        <div class="estatistica-icone icone-dourado">▷</div>
+       </div>
+       <strong id="videos">0</strong>
+       <span>Vídeos cadastrados</span>
+      </div>
+
+      <div class="estatistica">
+       <div class="estatistica-topo">
+        <div class="estatistica-icone icone-cinza">▣</div>
+       </div>
+       <strong id="imagens">0</strong>
+       <span>Imagens cadastradas</span>
+      </div>
+
+     </div>
+
+
+     <div class="dashboard-grid">
+
+      <div class="painel-card">
+       <h3>Biblioteca de conteúdos</h3>
+       <p class="descricao">
+        Acesse e gerencie os arquivos que fazem parte da programação da Livraria da Praça.
+       </p>
+
+       <div class="atalhos">
+
+        <button class="atalho" onclick="abrirPagina('biblioteca')">
+         <span class="atalho-icone">▧</span>
+         <strong>Biblioteca visual</strong>
+         <span>Visualizar e gerenciar mídias</span>
+        </button>
+
+        <button class="atalho" onclick="abrirPagina('sincronizacao')">
+         <span class="atalho-icone">⟳</span>
+         <strong>Sincronizar Drive</strong>
+         <span>Buscar novos arquivos</span>
+        </button>
+
+       </div>
+      </div>
+
+
+      <div class="painel-card">
+       <h3>Distribuição das mídias</h3>
+       <p class="descricao">Resumo dos conteúdos cadastrados.</p>
+
+       <div class="distribuicao">
+
+        <div class="barra-info">
+         <strong>Vídeos</strong>
+         <span id="percentualVideos">0%</span>
+        </div>
+        <div class="barra-fundo">
+         <div class="barra-preenchida barra-video" id="barraVideos"></div>
+        </div>
+
+        <div class="barra-info">
+         <strong>Imagens</strong>
+         <span id="percentualImagens">0%</span>
+        </div>
+        <div class="barra-fundo">
+         <div class="barra-preenchida barra-imagem" id="barraImagens"></div>
+        </div>
+
+        <div class="barra-info">
+         <strong>Mídias ativas</strong>
+         <span id="percentualAtivas">0%</span>
+        </div>
+        <div class="barra-fundo">
+         <div class="barra-preenchida barra-ativo" id="barraAtivas"></div>
+        </div>
+
+       </div>
+
+       <div class="resumo-sync">
+        <div class="resumo-sync-icone">☁</div>
+        <div>
+         <strong>Google Drive</strong>
+         <span>Integração disponível para sincronização</span>
+        </div>
+       </div>
+
+      </div>
+
+     </div>
+
+    </section>
+
+
+    <!-- BIBLIOTECA -->
+
+    <section class="pagina" id="pagina-biblioteca">
+
+     <div class="titulo-pagina">
+      <div>
+       <h2>Biblioteca de mídias</h2>
+       <p>Pesquise, filtre e gerencie seus conteúdos.</p>
+      </div>
+
+      <button class="btn btn-secundario" onclick="carregarMidias()">
+       ↻ Atualizar biblioteca
+      </button>
+     </div>
+
+
+     <div class="biblioteca-toolbar">
+
+      <div class="filtros">
+
+       <div class="pesquisa">
+        <span class="pesquisa-icone">⌕</span>
+        <input
+         type="search"
+         id="pesquisaMidias"
+         placeholder="Pesquisar pelo título da mídia..."
+         oninput="renderizarBiblioteca()"
+        >
+       </div>
+
+       <div class="filtro">
+        <select id="filtroTipo" onchange="renderizarBiblioteca()">
+         <option value="todos">Todos os tipos</option>
+         <option value="video">Vídeos</option>
+         <option value="imagem">Imagens</option>
+         <option value="outro">Outros</option>
+        </select>
+       </div>
+
+       <div class="filtro">
+        <select id="filtroStatus" onchange="renderizarBiblioteca()">
+         <option value="todos">Todos os status</option>
+         <option value="ativo">Ativas</option>
+         <option value="inativo">Inativas</option>
+        </select>
+       </div>
+
+      </div>
+
+      <div class="resultado-info">
+       <span id="quantidadeResultados">0 mídias encontradas</span>
+       <span>Biblioteca da Livraria</span>
+      </div>
+
+     </div>
+
+
+     <div class="grade-midias" id="gradeMidias">
+      <div class="lista-vazia">
+       <strong>Carregando biblioteca...</strong>
+       <span>Aguarde um instante.</span>
+      </div>
+     </div>
+
+    </section>
+
+
+    <!-- SINCRONIZAÇÃO -->
+
+    <section class="pagina" id="pagina-sincronizacao">
+
+     <div class="titulo-pagina">
+      <div>
+       <h2>Sincronização</h2>
+       <p>Gerencie a integração com os arquivos do Google Drive.</p>
+      </div>
+     </div>
+
+     <div class="sync-destaque">
+      <div>
+       <h3>Google Drive</h3>
+       <p>
+        Procure novos arquivos e atualize os registros da biblioteca de mídias.
+        Os conteúdos sincronizados serão disponibilizados no gerenciamento.
+       </p>
+      </div>
+
+      <button class="btn" id="btnSincronizar" onclick="sincronizar()">
+       ⟳ Sincronizar agora
+      </button>
+     </div>
+
+     <div class="sync-status">
+      <h3>Resultado da sincronização</h3>
+      <p id="mensagemSync">
+       Nenhuma sincronização executada nesta sessão.
+      </p>
+     </div>
+
+     <div class="sync-observacao">
+      <strong>Importante:</strong> a sincronização consulta a integração já configurada
+      com o Google Drive. Após a conclusão, a biblioteca será atualizada automaticamente.
+     </div>
+
+    </section>
+
+
+
+<!-- ORDEM DE REPRODUÇÃO -->
+
+<section class="pagina" id="pagina-ordem">
+
+    <div class="titulo-pagina">
+        <div>
+            <h2>Ordem de Reprodução</h2>
+            <p>Organize a sequência em que as mídias serão exibidas no Player Digital.</p>
+        </div>
+
+        <button class="btn btn-secundario" onclick="carregarMidias()">
+            ↻ Atualizar
+        </button>
+    </div>
+
+    <div class="painel-card">
+
+        <h3>Sequência de reprodução</h3>
+
+        <p class="descricao">
+            Utilize as setas para alterar a posição das mídias.
+            Ao terminar, clique em salvar nova ordem.
+        </p>
+
+        <div id="listaOrdem" style="margin-top:20px">
+            <div class="lista-vazia">
+                <strong>Carregando mídias...</strong>
+                <span>Aguarde um instante.</span>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:22px">
+            <button
+                class="btn btn-primario"
+                id="btnSalvarOrdem"
+                onclick="salvarOrdem()">
+                ✓ Salvar nova ordem
+            </button>
+        </div>
+
+        <p id="mensagemOrdem"
+           style="font-size:11px;margin-top:13px;color:var(--cinza)">
+        </p>
+
+    </div>
+
+</section>
+
+
+
+
+   </main>
+  </div>
+ </div>
+</section>
+
+
+<script>
+/* =====================================================
+   CONFIGURAÇÃO SUPABASE
+===================================================== */
+
+const SUPABASE_URL = "https://bcvsdpkmhqurxqvzltso.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZvfkRAQxrErL0_KrNC4uuw_31PZQEr8";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let midias = [];
+
+
+
+
+/* =====================================================
+   ORDEM DE REPRODUÇÃO
+===================================================== */
+
+function renderizarOrdem() {
+
+    const lista = document.getElementById("listaOrdem");
+
+    if (!lista) return;
+
+    if (!midias.length) {
+        lista.innerHTML = `
+            <div class="lista-vazia">
+                <strong>Nenhuma mídia cadastrada</strong>
+                <span>Sincronize ou cadastre suas mídias primeiro.</span>
+            </div>
+        `;
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    midias.forEach((midia, indice) => {
+
+        const item = document.createElement("div");
+
+        item.className = "item-ordem" +
+            (midia.ativo !== true ? " inativa" : "");
+
+        const numero = document.createElement("div");
+        numero.className = "numero-ordem";
+        numero.textContent = indice + 1;
+
+        const info = document.createElement("div");
+        info.className = "info-ordem";
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = midia.titulo || "Sem título";
+
+        const detalhes = document.createElement("span");
+
+        detalhes.textContent =
+            nomeTipo(midia.tipo) +
+            " • " +
+            (midia.ativo === true ? "Ativa" : "Inativa");
+
+        info.append(titulo, detalhes);
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes-ordem";
+
+        const subir = document.createElement("button");
+        subir.className = "btn-ordem";
+        subir.textContent = "↑";
+        subir.title = "Subir na sequência";
+        subir.disabled = indice === 0;
+
+        subir.onclick = () => moverMidia(indice, -1);
+
+        const descer = document.createElement("button");
+        descer.className = "btn-ordem";
+        descer.textContent = "↓";
+        descer.title = "Descer na sequência";
+        descer.disabled = indice === midias.length - 1;
+
+        descer.onclick = () => moverMidia(indice, 1);
+
+        acoes.append(subir, descer);
+
+        item.append(numero, info, acoes);
+
+        lista.appendChild(item);
+
+    });
+}
+
+
+/* MOVER MÍDIA NA SEQUÊNCIA */
+
+function moverMidia(indice, direcao) {
+
+    const novoIndice = indice + direcao;
+
+    if (
+        novoIndice < 0 ||
+        novoIndice >= midias.length
+    ) return;
+
+    const temporaria = midias[indice];
+
+    midias[indice] = midias[novoIndice];
+
+    midias[novoIndice] = temporaria;
+
+    renderizarOrdem();
+}
+
+
+/* SALVAR ORDEM NO SUPABASE */
+
+async function salvarOrdem() {
+
+    const botao = document.getElementById("btnSalvarOrdem");
+    const mensagem = document.getElementById("mensagemOrdem");
+
+    if (!midias.length) return;
+
+    if (!confirm("Deseja salvar a nova ordem de reprodução?")) {
+        return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = "Salvando...";
+    mensagem.textContent = "Atualizando sequência no Supabase...";
+
+    try {
+
+        for (let i = 0; i < midias.length; i++) {
+
+            const midia = midias[i];
+
+            const { error } = await db
+                .from("midias")
+                .update({
+                    ordem: i + 1
+                })
+                .eq("id", midia.id);
+
+            if (error) {
+                throw new Error(
+                    "Erro ao salvar " +
+                    (midia.titulo || midia.id) +
+                    ": " + error.message
+                );
+            }
+
+            midia.ordem = i + 1;
+        }
+
+        mensagem.style.color = "var(--verde)";
+
+        mensagem.textContent =
+            "✓ Nova ordem salva com sucesso! O Player Digital utilizará essa sequência na próxima atualização da programação.";
+
+    } catch (error) {
+
+        console.error("Erro ao salvar ordem:", error);
+
+        mensagem.style.color = "var(--vermelho)";
+        mensagem.textContent = error.message;
+
+    } finally {
+
+        botao.disabled = false;
+        botao.textContent = "✓ Salvar nova ordem";
+
+        renderizarOrdem();
+
+    }
+}
+
+
+
+/* =====================================================
+   NAVEGAÇÃO
+===================================================== */
+
+function abrirPagina(nome,botao){
+
+   
+
+ document.querySelectorAll(".pagina").forEach(p=>{
+  p.classList.remove("ativa");
+ });
+
+ const pagina=document.getElementById("pagina-"+nome);
+
+ if(pagina){
+  pagina.classList.add("ativa");
+ }
+
+ document.querySelectorAll(".menu button").forEach(b=>{
+  b.classList.remove("ativo");
+ });
+
+ if(botao){
+  botao.classList.add("ativo");
+ }else{
+  const menuBotao=document.querySelector(
+   `.menu button[data-pagina="${nome}"]`
+  );
+
+  if(menuBotao) menuBotao.classList.add("ativo");
+ }
+
+const titulos={
+  dashboard:"Dashboard",
+  biblioteca:"Biblioteca de mídias",
+  sincronizacao:"Sincronização",
+  ordem:"Ordem de Reprodução"
+};
+
+ document.getElementById("tituloTopo").textContent=
+  titulos[nome] || "Painel administrativo";
+}
+
+
+/* =====================================================
+   AUTENTICAÇÃO
+===================================================== */
+
+async function verificarSessao(){
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  document.getElementById("mensagem").textContent=
+   "Erro ao verificar sessão: "+error.message;
+  return;
+ }
+
+ if(data.session){
+  mostrarPainel();
+ }else{
+  document.getElementById("login").style.display="block";
+  document.getElementById("painel").style.display="none";
+ }
+}
+
+
+async function entrar(){
+
+ const email=document.getElementById("email").value.trim();
+ const senha=document.getElementById("senha").value;
+ const mensagem=document.getElementById("mensagem");
+ const botao=document.getElementById("btnLogin");
+
+ if(!email || !senha){
+  mensagem.textContent="Informe seu e-mail e sua senha.";
+  return;
+ }
+
+ botao.disabled=true;
+ botao.textContent="Verificando acesso...";
+ mensagem.textContent="";
+
+ const {error}=await db.auth.signInWithPassword({
+  email,
+  password:senha
+ });
+
+ botao.disabled=false;
+ botao.textContent="Entrar no painel";
+
+ if(error){
+  mensagem.textContent="Não foi possível entrar: "+error.message;
+  return;
+ }
+
+ mostrarPainel();
+}
+
+
+async function sair(){
+
+ await db.auth.signOut();
+ location.reload();
+}
+
+
+function mostrarPainel(){
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("painel").style.display="block";
+
+ carregarMidias();
+}
+
+
+/* =====================================================
+   CLASSIFICAÇÃO DOS TIPOS
+===================================================== */
+
+function classificarTipo(tipo){
+
+ const valor=String(tipo || "")
+  .toLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"");
+
+ if(valor.includes("video")) return "video";
+
+ if(
+  valor.includes("imagem") ||
+  valor.includes("image") ||
+  valor.includes("foto")
+ ) return "imagem";
+
+ return "outro";
+}
+
+
+function nomeTipo(tipo){
+
+ const categoria=classificarTipo(tipo);
+
+ if(categoria==="video") return "Vídeo";
+ if(categoria==="imagem") return "Imagem";
+
+ return tipo || "Outro";
+}
+
+
+/* =====================================================
+   CARREGAMENTO DAS MÍDIAS
+===================================================== */
+
+async function carregarMidias(){
+
+ const grade=document.getElementById("gradeMidias");
+
+ if(grade){
+  grade.innerHTML=`
+   <div class="lista-vazia">
+    <strong>Carregando biblioteca...</strong>
+    <span>Aguarde um instante.</span>
+   </div>
+  `;
+ }
+const {data,error}=await db
+    .from("midias")
+    .select("*")
+    .eq("ativo",true)
+    .order("ordem",{ascending:true,nullsFirst:false})
+    .order("titulo",{ascending:true});
+
+ if(error){
+
+  if(grade){
+   grade.innerHTML=`
+    <div class="lista-vazia">
+     <strong>Não foi possível carregar as mídias.</strong>
+     <span>${escapeHTML(error.message)}</span>
+    </div>
+   `;
+  }
+
+  document.getElementById("mensagemSync").textContent=
+   "Erro ao consultar mídias: "+error.message;
+
+  return;
+ }
+
+ midias=data || [];
+
+   atualizarDashboard();
+   renderizarBiblioteca();
+   renderizarOrdem();
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function atualizarDashboard(){
+
+ const total=midias.length;
+
+ const ativas=midias.filter(m=>m.ativo===true).length;
+
+ const videos=midias.filter(m=>
+  classificarTipo(m.tipo)==="video"
+ ).length;
+
+ const imagens=midias.filter(m=>
+  classificarTipo(m.tipo)==="imagem"
+ ).length;
+
+ document.getElementById("total").textContent=total;
+ document.getElementById("ativas").textContent=ativas;
+ document.getElementById("videos").textContent=videos;
+ document.getElementById("imagens").textContent=imagens;
+
+ const percentual=(valor)=>{
+  return total ? Math.round((valor/total)*100) : 0;
+ };
+
+ const pVideos=percentual(videos);
+ const pImagens=percentual(imagens);
+ const pAtivas=percentual(ativas);
+
+ document.getElementById("percentualVideos").textContent=pVideos+"%";
+ document.getElementById("percentualImagens").textContent=pImagens+"%";
+ document.getElementById("percentualAtivas").textContent=pAtivas+"%";
+
+ document.getElementById("barraVideos").style.width=pVideos+"%";
+ document.getElementById("barraImagens").style.width=pImagens+"%";
+ document.getElementById("barraAtivas").style.width=pAtivas+"%";
+}
+
+
+/* =====================================================
+   BIBLIOTECA VISUAL E PESQUISA
+===================================================== */
+
+function renderizarBiblioteca(){
+
+ const grade=document.getElementById("gradeMidias");
+
+ if(!grade) return;
+
+ const pesquisa=(document.getElementById("pesquisaMidias")?.value || "")
+  .trim()
+  .toLowerCase();
+
+ const filtroTipo=document.getElementById("filtroTipo")?.value || "todos";
+ const filtroStatus=document.getElementById("filtroStatus")?.value || "todos";
+
+ const filtradas=midias.filter(midia=>{
+
+  const titulo=String(midia.titulo || "Sem título").toLowerCase();
+
+  const tipo=classificarTipo(midia.tipo);
+
+  const correspondePesquisa=titulo.includes(pesquisa);
+
+  const correspondeTipo=
+   filtroTipo==="todos" || tipo===filtroTipo;
+
+  const correspondeStatus=
+   filtroStatus==="todos" ||
+   (filtroStatus==="ativo" && midia.ativo===true) ||
+   (filtroStatus==="inativo" && midia.ativo!==true);
+
+  return correspondePesquisa && correspondeTipo && correspondeStatus;
+ });
+
+ document.getElementById("quantidadeResultados").textContent=
+  filtradas.length+" de "+midias.length+" mídias encontradas";
+
+ grade.innerHTML="";
+
+ if(!filtradas.length){
+
+  grade.innerHTML=`
+   <div class="lista-vazia">
+    <strong>Nenhuma mídia encontrada</strong>
+    <span>Tente mudar a pesquisa ou os filtros selecionados.</span>
+   </div>
+  `;
+
+  return;
+ }
+
+ filtradas.forEach(midia=>{
+
+  const tipo=classificarTipo(midia.tipo);
+  const ativa=midia.ativo===true;
+
+  const icone=
+   tipo==="video" ? "▷" :
+   tipo==="imagem" ? "▣" : "▤";
+
+  const classePreview=
+   tipo==="imagem" ? "imagem" :
+   tipo==="outro" ? "outro" : "";
+
+  const card=document.createElement("article");
+  card.className="midia-card";
+
+  const preview=document.createElement("div");
+  preview.className="midia-preview "+classePreview;
+
+  const tipoBadge=document.createElement("span");
+  tipoBadge.className="preview-tipo";
+  tipoBadge.textContent=nomeTipo(midia.tipo);
+
+  const statusBadge=document.createElement("span");
+  statusBadge.className="preview-status "+(ativa?"ativo":"inativo");
+  statusBadge.textContent=ativa?"Ativa":"Inativa";
+
+  const previewIcone=document.createElement("span");
+  previewIcone.className="preview-icone";
+  previewIcone.textContent=icone;
+
+  preview.append(tipoBadge,statusBadge,previewIcone);
+
+  const conteudo=document.createElement("div");
+  conteudo.className="midia-conteudo";
+
+  const titulo=document.createElement("div");
+  titulo.className="midia-titulo";
+  titulo.textContent=midia.titulo || "Sem título";
+
+  const meta=document.createElement("div");
+  meta.className="midia-meta";
+
+  const tipoTexto=document.createElement("span");
+  tipoTexto.textContent=nomeTipo(midia.tipo);
+
+  const duracaoTexto=document.createElement("span");
+  duracaoTexto.textContent=
+   tipo==="video" ? "Conteúdo em vídeo" : "Duração de exibição";
+
+  meta.append(tipoTexto,duracaoTexto);
+
+  const acoes=document.createElement("div");
+  acoes.className="midia-acoes";
+
+  const duracaoCampo=document.createElement("div");
+  duracaoCampo.className="duracao-campo";
+
+  const label=document.createElement("label");
+  label.textContent="Seg.";
+
+  const input=document.createElement("input");
+  input.type="number";
+  input.min="1";
+  input.max="3600";
+  input.value=midia.duracao_segundos || 10;
+  input.title="Duração em segundos";
+
+  input.addEventListener("change",()=>{
+   atualizarDuracao(midia.id,input.value);
+  });
+
+  duracaoCampo.append(label,input);
+
+  const botao=document.createElement("button");
+  botao.className="btn "+(ativa?"btn-vermelho":"btn-verde");
+  botao.textContent=ativa?"Desativar":"Ativar";
+
+  botao.addEventListener("click",()=>{
+   alternarStatus(midia);
+  });
+
+  acoes.append(duracaoCampo,botao);
+  conteudo.append(titulo,meta,acoes);
+  card.append(preview,conteudo);
+
+  grade.appendChild(card);
+ });
+}
+
+
+/* =====================================================
+   SEGURANÇA: TEXTO HTML
+===================================================== */
+
+function escapeHTML(valor){
+
+ return String(valor ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+
+/* =====================================================
+   ATUALIZAR DURAÇÃO
+===================================================== */
+
+async function atualizarDuracao(id,valor){
+
+ const duracao=Number(valor);
+
+ if(!Number.isFinite(duracao)||duracao<1||duracao>3600){
+
+  alert("Informe uma duração entre 1 e 3600 segundos.");
+
+  renderizarBiblioteca();
+  return;
+ }
+
+ const {error}=await db
+  .from("midias")
+  .update({duracao_segundos:duracao})
+  .eq("id",id);
+
+ if(error){
+
+  alert("Erro ao atualizar duração: "+error.message);
+  return;
+ }
+
+ const midia=midias.find(m=>m.id===id);
+
+ if(midia){
+  midia.duracao_segundos=duracao;
+ }
+
+ document.getElementById("mensagemSync").textContent=
+  "Duração atualizada com sucesso.";
+
+ renderizarBiblioteca();
+}
+
+
+/* =====================================================
+   ATIVAR / DESATIVAR MÍDIA
+===================================================== */
+
+async function alternarStatus(midia){
+
+ const novoStatus=!midia.ativo;
+
+ const {error}=await db
+  .from("midias")
+  .update({ativo:novoStatus})
+  .eq("id",midia.id);
+
+ if(error){
+
+  alert("Erro ao atualizar status: "+error.message);
+  return;
+ }
+
+ midia.ativo=novoStatus;
+
+ atualizarDashboard();
+ renderizarBiblioteca();
+
+ document.getElementById("mensagemSync").textContent=
+  novoStatus
+   ? "Mídia ativada com sucesso."
+   : "Mídia desativada com sucesso.";
+}
+
+
+/* =====================================================
+   SINCRONIZAÇÃO GOOGLE DRIVE
+===================================================== */
+
+async function sincronizar(){
+
+ const mensagem=document.getElementById("mensagemSync");
+ const botao=document.getElementById("btnSincronizar");
+
+ try{
+
+  botao.disabled=true;
+  botao.textContent="Sincronizando...";
+  mensagem.textContent="Verificando autenticação...";
+
+  let {
+   data:{session},
+   error:erroSessao
+  }=await db.auth.getSession();
+
+  if(erroSessao) throw erroSessao;
+
+  if(!session){
+
+   mensagem.textContent=
+    "Sua sessão expirou. Entre novamente no painel.";
+
+   return;
+  }
+
+  const {
+   data:renovacao,
+   error:erroRenovacao
+  }=await db.auth.refreshSession();
+
+  if(erroRenovacao) throw erroRenovacao;
+
+  session=renovacao.session;
+
+  if(!session?.access_token){
+   throw new Error("Não foi possível obter o token de acesso.");
+  }
+
+  mensagem.textContent=
+   "Conectando ao Supabase e ao Google Drive...";
+
+  console.log("Iniciando sincronização:",{
+   usuario:session.user.email,
+   funcao:"sicronizar-drive"
+  });
+
+  const {data,error}=await db.functions.invoke("sicronizar-drive",{
+   body:{},
+   headers:{
+    Authorization:`Bearer ${session.access_token}`
+   }
+  });
+
+  if(error){
+
+   console.error("Erro completo da Edge Function:",error);
+
+   let detalhe=error.message;
+
+   if(error.context){
+
+    try{
+
+     const resposta=error.context.clone();
+     const corpo=await resposta.text();
+
+     if(corpo){
+      detalhe+=" | Resposta: "+corpo;
+     }
+
+    }catch(e){
+
+     console.error("Não foi possível ler a resposta:",e);
+
+    }
+   }
+
+   throw new Error(detalhe);
+  }
+
+  if(!data || !data.sucesso){
+
+   throw new Error(
+    data?.erro || "A função não confirmou a sincronização."
+   );
+  }
+
+  mensagem.textContent=
+   "Sincronização concluída! "+
+   (data.totalProcessado ?? 0)+
+   " mídias processadas.";
+
+  await carregarMidias();
+
+ }catch(error){
+
+  console.error("Falha na sincronização:",error);
+
+  mensagem.textContent=
+   "Erro na sincronização: "+error.message;
+
+ }finally{
+
+  botao.disabled=false;
+  botao.textContent="⟳ Sincronizar agora";
+
+ }
+}
+
+
+/* =====================================================
+   INICIALIZAÇÃO
+===================================================== */
+
+document.getElementById("senha").addEventListener("keydown",event=>{
+ if(event.key==="Enter") entrar();
+});
+
+document.getElementById("email").addEventListener("keydown",event=>{
+ if(event.key==="Enter") entrar();
+});
+
+verificarSessao();
+
+</script>
+
+</body>
+</html>

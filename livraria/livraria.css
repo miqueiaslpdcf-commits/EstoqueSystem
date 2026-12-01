@@ -2,7 +2,7 @@ body {
     font-family: Arial;
 
     /* MESMO FUNDO DO HOME */
-    background: url("../assets/home.jpg") center/cover no-repeat fixed;
+    background: url("../assets/home2.png") center/cover no-repeat fixed;
 
     margin: 0;
     padding: 20px;
@@ -157,6 +157,10 @@ body::before {
 .LivrosProcurados {
     background: linear-gradient(135deg, #d706fc, #dd04cb);
 }
+.MidiaDigital {
+    background: linear-gradient(135deg, #fc7d06, #fc7d06);
+}
+
 
 /*aba de localização de livros*/
 .box {
