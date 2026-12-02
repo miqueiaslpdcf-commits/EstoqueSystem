@@ -630,6 +630,90 @@ function enderecoMidia(midia){
  return `${SUPABASE_URL}/functions/v1/servir-midia?fileId=${encodeURIComponent(id)}`;
 }
 
+
+
+/* =========================================
+   PRÉ-CARREGAMENTO INTELIGENTE
+========================================= */
+
+const midiasEmPrecarregamento = new Map();
+
+// Prepara uma mídia em segundo plano.
+function prepararMidia(midia){
+
+    if(!midia) return;
+
+    const url = enderecoMidia(midia);
+
+    if(!url || midiasEmPrecarregamento.has(url)) return;
+
+    if(midia.tipo === "imagem"){
+
+        const imagem = new Image();
+
+        imagem.decoding = "async";
+
+        const preparacao = {
+            tipo: "imagem",
+            elemento: imagem
+        };
+
+        midiasEmPrecarregamento.set(url, preparacao);
+
+        imagem.src = url;
+
+        if(imagem.decode){
+            imagem.decode().catch(()=>{});
+        }
+
+    }else if(midia.tipo === "video"){
+
+        const video = document.createElement("video");
+
+        video.preload = "auto";
+        video.playsInline = true;
+        video.muted = true;
+
+        const preparacao = {
+            tipo: "video",
+            elemento: video
+        };
+
+        midiasEmPrecarregamento.set(url, preparacao);
+
+        video.src = url;
+        video.load();
+
+    }
+}
+
+// Prepara sempre a próxima mídia da playlist.
+function prepararProximaMidia(){
+
+    if(!midias.length) return;
+
+    const proximoIndice = (indiceAtual + 1) % midias.length;
+
+    const proxima = midias[proximoIndice];
+
+    prepararMidia(proxima);
+}
+
+// Pré-carrega os cenários publicitários.
+function precarregarCenarios(){
+
+    cenariosPublicidade.forEach(nome => {
+
+        const imagem = new Image();
+
+        imagem.src = PASTA_CENARIOS + nome;
+
+    });
+
+}
+
+
+
 function limparTemporizador(){
  if(temporizador){
   clearTimeout(temporizador);
@@ -891,11 +975,13 @@ async function reproduzir(indice){
     });
    }
 
-    // Troca direta, sem animação ou fade.
     conteudo.replaceChildren(img);
 
     // Música ligada durante as imagens.
     volumeParaImagem();
+
+    // Prepara a próxima mídia enquanto esta aparece.
+    prepararProximaMidia();
 
     carregando = false;
     const duracao = Number(
@@ -961,6 +1047,8 @@ async function reproduzir(indice){
   };
 
   video.oncanplay = async () => {
+  // Prepara o próximo conteúdo enquanto o vídeo toca.
+  prepararProximaMidia();
 
    if(videoIniciado) return;
 
@@ -1154,6 +1242,14 @@ async function iniciarPlayer(){
     );
 
     await carregarMidias();
+
+    // Prepara os cenários publicitários.
+    precarregarCenarios();
+
+    // Prepara a primeira mídia seguinte.
+    if(midias.length > 1){
+    prepararProximaMidia();
+}
 
     // Mantém a tela de carregamento por pelo menos 5 segundos.
     const tempoDecorrido = Date.now() - inicio;
