@@ -135,7 +135,7 @@ html,body{
  height:100% !important;
  object-fit:fill !important;
  z-index:0;
- animation:movimentoCenario 18s ease-in-out infinite alternate;
+ animation:none;
 }
 
 @keyframes movimentoCenario{
@@ -143,14 +143,22 @@ html,body{
  to{transform:scale(1.035);}
 }
 
-/* Área da tela preta do expositor */
+
+
+
+/* =========================================
+   EXPOSITOR COM POSICIONAMENTO AUTOMÁTICO
+========================================= */
+
 .expositor-tela{
  position:absolute;
  z-index:2;
- left:36.6%;
- top:5.5%;
- width:25.4%;
- height:79%;
+
+ left:var(--tela-x, 37.1%);
+ top:var(--tela-y, 6.4%);
+ width:var(--tela-w, 25.8%);
+ height:var(--tela-h, 81.6%);
+
  overflow:hidden;
  background:#000;
 }
@@ -161,11 +169,10 @@ html,body{
  width:100% !important;
  height:100% !important;
  display:block;
- object-fit:contain !important;
+ object-fit:cover !important;
+ object-position:center center;
  background:#000;
 }
-
-
 
 
 #mensagem{
@@ -264,7 +271,7 @@ html,body{
             rgba(0, 0, 0, 0.25),
             rgba(0, 0, 0, 0.40)
         ),
-        url("../../../assets/home2.png") center center / cover no-repeat;
+        url("../../assets/home2.png") center center / cover no-repeat;
 
     display: flex;
     flex-direction: column;
@@ -606,6 +613,204 @@ function limparTemporizador(){
  }
 }
 
+
+/* =========================================
+   DETECÇÃO AUTOMÁTICA DA TELA PRETA
+========================================= */
+
+function detectarExpositorAutomaticamente(imagem){
+
+ try{
+
+  const largura = imagem.naturalWidth;
+  const altura = imagem.naturalHeight;
+
+  if(!largura || !altura) return null;
+
+  // Analisa os pixels da imagem.
+  const canvas = document.createElement("canvas");
+
+  canvas.width = largura;
+  canvas.height = altura;
+
+  const ctx = canvas.getContext("2d", {
+   willReadFrequently:true
+  });
+
+  ctx.drawImage(imagem,0,0);
+
+  const pixels = ctx.getImageData(
+   0,0,largura,altura
+  ).data;
+
+  // Identifica pixels realmente escuros.
+  function pixelPreto(x,y){
+
+   const i = (y * largura + x) * 4;
+
+   const r = pixels[i];
+   const g = pixels[i+1];
+   const b = pixels[i+2];
+
+   const maior = Math.max(r,g,b);
+   const menor = Math.min(r,g,b);
+
+   return maior <= 55 && (maior - menor) <= 45;
+  }
+
+  // Procura a maior faixa preta vertical
+  // próxima ao centro da imagem.
+  let melhorVertical = null;
+
+  const inicioX = Math.floor(largura * 0.42);
+  const fimX = Math.floor(largura * 0.58);
+
+  const inicioY = Math.floor(altura * 0.02);
+  const fimY = Math.floor(altura * 0.98);
+
+  for(
+   let x = inicioX;
+   x <= fimX;
+   x += 2
+  ){
+
+   let inicio = -1;
+
+   for(let y = inicioY; y <= fimY; y++){
+
+    const preto = pixelPreto(x,y);
+
+    if(preto && inicio === -1){
+     inicio = y;
+    }
+
+    if((!preto || y === fimY) && inicio !== -1){
+
+     const final = preto && y === fimY ? y : y - 1;
+     const tamanho = final - inicio + 1;
+
+     if(
+      !melhorVertical ||
+      tamanho > melhorVertical.tamanho
+     ){
+
+      melhorVertical = {
+       inicio,
+       final,
+       tamanho,
+       x
+      };
+
+     }
+
+     inicio = -1;
+    }
+   }
+  }
+
+  if(
+   !melhorVertical ||
+   melhorVertical.tamanho < altura * 0.30
+  ){
+   console.warn("Não foi encontrada uma tela vertical.");
+   return null;
+  }
+
+  // Procura a faixa preta horizontal
+  // no meio da região vertical encontrada.
+  const meioY = Math.round(
+   (melhorVertical.inicio + melhorVertical.final) / 2
+  );
+
+  let melhorHorizontal = null;
+  let inicio = -1;
+
+  const inicioHorizontal = Math.floor(largura * 0.20);
+  const fimHorizontal = Math.floor(largura * 0.80);
+
+  for(
+   let x = inicioHorizontal;
+   x <= fimHorizontal;
+   x++
+  ){
+
+   const preto = pixelPreto(x,meioY);
+
+   if(preto && inicio === -1){
+    inicio = x;
+   }
+
+   if((!preto || x === fimHorizontal) && inicio !== -1){
+
+    const final = preto && x === fimHorizontal ? x : x - 1;
+    const tamanho = final - inicio + 1;
+
+    if(
+     !melhorHorizontal ||
+     tamanho > melhorHorizontal.tamanho
+    ){
+
+     melhorHorizontal = {
+      inicio,
+      final,
+      tamanho
+     };
+
+    }
+
+    inicio = -1;
+   }
+  }
+
+  if(
+   !melhorHorizontal ||
+   melhorHorizontal.tamanho < largura * 0.10
+  ){
+   console.warn("Não foi encontrada uma tela horizontal.");
+   return null;
+  }
+
+  // Converte os pixels para porcentagens.
+  // Pequena margem interna para evitar a moldura.
+  const margem = 1;
+
+  const x = melhorHorizontal.inicio + margem;
+  const y = melhorVertical.inicio + margem;
+
+  const w = melhorHorizontal.final -
+            melhorHorizontal.inicio + 1 -
+            margem * 2;
+
+  const h = melhorVertical.final -
+            melhorVertical.inicio + 1 -
+            margem * 2;
+
+  const resultado = {
+   x: x / largura * 100,
+   y: y / altura * 100,
+   w: w / largura * 100,
+   h: h / altura * 100
+  };
+
+  console.log(
+   "Expositor detectado automaticamente:",
+   resultado
+  );
+
+  return resultado;
+
+ }catch(error){
+
+  console.error(
+   "Erro na detecção automática do expositor:",
+   error
+  );
+
+  return null;
+ }
+}
+
+
 async function reproduzir(indice){
  if(!iniciado || carregando || !midias.length) return;
 
@@ -756,8 +961,47 @@ async function reproduzir(indice){
      fundo.src = caminhoCenario;
      fundo.alt = "";
 
-     const expositor = document.createElement("div");
-     expositor.className = "expositor-tela";
+     
+const expositor = document.createElement("div");
+expositor.className = "expositor-tela";
+
+// Detecta automaticamente a tela preta.
+const areaDetectada =
+ detectarExpositorAutomaticamente(imagemCenario);
+
+if(areaDetectada){
+
+ expositor.style.setProperty(
+  "--tela-x",
+  areaDetectada.x + "%"
+ );
+
+ expositor.style.setProperty(
+  "--tela-y",
+  areaDetectada.y + "%"
+ );
+
+ expositor.style.setProperty(
+  "--tela-w",
+  areaDetectada.w + "%"
+ );
+
+ expositor.style.setProperty(
+  "--tela-h",
+  areaDetectada.h + "%"
+ );
+
+}else{
+
+ console.warn(
+  "Utilizando posicionamento manual de segurança."
+ );
+
+}
+
+
+     // Identifica qual cenário está sendo utilizado.
+     expositor.dataset.cenario = caminhoCenario.split("/").pop();
 
      expositor.appendChild(video);
 
