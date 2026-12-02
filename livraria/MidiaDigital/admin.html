@@ -788,6 +788,137 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 .lista-vazia span{font-size:11px}
 
+
+/* =========================================
+   PRÉ-VISUALIZAÇÃO DAS MÍDIAS
+========================================= */
+
+.midia-preview{
+    cursor:default;
+}
+
+.midia-preview img,
+.midia-preview video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#171313;
+    z-index:1;
+}
+
+.midia-preview img{
+    cursor:zoom-in;
+}
+
+.midia-preview video{
+    cursor:pointer;
+}
+
+.preview-tipo,
+.preview-status{
+    z-index:3;
+}
+
+.preview-ampliar{
+    position:absolute;
+    z-index:4;
+    right:10px;
+    bottom:10px;
+    border:0;
+    border-radius:7px;
+    padding:7px 10px;
+    background:rgba(0,0,0,.72);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.preview-ampliar:hover{
+    background:var(--bordo);
+}
+
+/* JANELA DE VISUALIZAÇÃO */
+
+.modal-visualizacao{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    background:rgba(0,0,0,.88);
+}
+
+.modal-visualizacao.aberto{
+    display:flex;
+}
+
+.modal-visualizacao-conteudo{
+    position:relative;
+    width:min(1100px,100%);
+    max-height:90vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+}
+
+.modal-visualizacao-titulo{
+    width:100%;
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    text-align:center;
+    overflow-wrap:anywhere;
+    padding-right:45px;
+}
+
+.modal-visualizacao-conteudo img,
+.modal-visualizacao-conteudo video{
+    display:block;
+    max-width:100%;
+    max-height:78vh;
+    object-fit:contain;
+    background:#000;
+    border-radius:8px;
+}
+
+.modal-fechar{
+    position:absolute;
+    top:-12px;
+    right:0;
+    width:38px;
+    height:38px;
+    border:0;
+    border-radius:50%;
+    background:#fff;
+    color:var(--bordo-dark);
+    font-size:23px;
+    font-weight:700;
+    cursor:pointer;
+    z-index:2;
+}
+
+.modal-fechar:hover{
+    background:var(--dourado-light);
+}
+
+@media(max-width:560px){
+    .modal-visualizacao{
+        padding:15px;
+    }
+
+    .modal-visualizacao-conteudo img,
+    .modal-visualizacao-conteudo video{
+        max-height:75vh;
+    }
+}
+
+
 /* SINCRONIZAÇÃO */
 
 .sync-destaque{
@@ -1128,6 +1259,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
      Sincronização
     </button>
 
+    <button data-pagina="envio" onclick="abrirPagina('envio',this)">
+    <span class="menu-icone">⇧</span>
+    Envio de Arquivos
+    </button>
+
     <button data-pagina="ordem" onclick="abrirPagina('ordem',this)">
     <span class="menu-icone">⇅</span>
     Ordem de Reprodução
@@ -1397,6 +1533,97 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </section>
 
 
+    <!-- ENVIO DE ARQUIVOS -->
+
+<section class="pagina" id="pagina-envio">
+
+    <div class="titulo-pagina">
+        <div>
+            <h2>Envio de arquivos</h2>
+            <p>Envie imagens, vídeos e outros arquivos diretamente para o Google Drive.</p>
+        </div>
+    </div>
+
+    <div class="painel-card">
+
+        <h3>Selecionar arquivos</h3>
+
+        <p class="descricao">
+            Escolha os arquivos armazenados no seu computador.
+            Eles serão enviados para a pasta configurada no Google Drive.
+        </p>
+
+        <div style="margin-top:22px">
+
+            <label for="arquivosUpload"
+                   style="display:block;font-size:12px;font-weight:700;margin-bottom:9px">
+                Arquivos para envio
+            </label>
+
+            <input
+                type="file"
+                id="arquivosUpload"
+                multiple
+                accept="image/*,video/*"
+                style="width:100%;padding:15px;border:1px dashed #cdbfb5;border-radius:10px;background:#fffdfb"
+            >
+
+            <p style="font-size:10px;color:var(--cinza);margin-top:8px">
+                Você pode selecionar vários arquivos de uma só vez.
+            </p>
+
+        </div>
+
+        <div id="listaArquivosUpload"
+             style="margin-top:18px;font-size:12px;color:var(--cinza)">
+            Nenhum arquivo selecionado.
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:22px">
+
+            <button
+                class="btn btn-primario"
+                id="btnEnviarArquivos"
+                type="button"
+                onclick="enviarArquivos()"
+                disabled>
+                ⇧ Enviar para o Google Drive
+            </button>
+
+        </div>
+
+        <div id="progressoUpload"
+             style="display:none;margin-top:22px">
+
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px">
+                <strong id="textoProgressoUpload">Preparando envio...</strong>
+                <span id="percentualUpload">0%</span>
+            </div>
+
+            <div class="barra-fundo">
+                <div class="barra-preenchida barra-ativo"
+                     id="barraUpload"
+                     style="width:0%">
+                </div>
+            </div>
+
+        </div>
+
+        <div id="mensagemUpload"
+             style="font-size:12px;line-height:1.7;margin-top:17px">
+        </div>
+
+    </div>
+
+    <div class="sync-observacao">
+        <strong>Armazenamento:</strong>
+        os arquivos ficarão no Google Drive. O Supabase armazenará apenas
+        informações como nome, tipo, identificador e demais metadados necessários
+        para exibição na Biblioteca e no Player Digital.
+    </div>
+
+</section>
+
 
 <!-- ORDEM DE REPRODUÇÃO -->
 
@@ -1454,6 +1681,31 @@ button:disabled{opacity:.6;cursor:not-allowed}
  </div>
 </section>
 
+<!-- JANELA DE VISUALIZAÇÃO DE MÍDIAS -->
+
+<div class="modal-visualizacao" id="modalVisualizacao"
+     onclick="fecharVisualizacao(event)">
+
+    <div class="modal-visualizacao-conteudo">
+
+        <button
+            class="modal-fechar"
+            type="button"
+            onclick="fecharVisualizacao()"
+            aria-label="Fechar visualização">
+            ×
+        </button>
+
+        <div
+            class="modal-visualizacao-titulo"
+            id="tituloVisualizacao">
+        </div>
+
+        <div id="conteudoVisualizacao"></div>
+
+    </div>
+
+</div>
 
 <script>
 /* =====================================================
@@ -1672,6 +1924,7 @@ const titulos={
   dashboard:"Dashboard",
   biblioteca:"Biblioteca de mídias",
   sincronizacao:"Sincronização",
+  envio:"Envio de arquivos",
   ordem:"Ordem de Reprodução"
 };
 
@@ -1787,6 +2040,118 @@ function nomeTipo(tipo){
 
 
 /* =====================================================
+   VISUALIZAÇÃO DE IMAGENS E VÍDEOS
+===================================================== */
+
+// Utiliza o mesmo endereço de mídia do Player Digital.
+function enderecoMidiaBiblioteca(midia){
+
+    const id = midia.drive_file_id || midia.arquivo;
+
+    if(!id) return null;
+
+    return `${SUPABASE_URL}/functions/v1/servir-midia?fileId=${encodeURIComponent(id)}`;
+}
+
+
+// Abre a mídia em tamanho ampliado.
+function abrirVisualizacao(midia){
+
+    const url = enderecoMidiaBiblioteca(midia);
+
+    if(!url){
+        alert("Não foi possível localizar o arquivo desta mídia.");
+        return;
+    }
+
+    const modal = document.getElementById("modalVisualizacao");
+    const titulo = document.getElementById("tituloVisualizacao");
+    const area = document.getElementById("conteudoVisualizacao");
+
+    titulo.textContent = midia.titulo || "Visualização da mídia";
+    area.replaceChildren();
+
+    const tipo = classificarTipo(midia.tipo);
+
+    if(tipo === "imagem"){
+
+        const imagem = document.createElement("img");
+
+        imagem.src = url;
+        imagem.alt = midia.titulo || "Imagem";
+        imagem.onerror = () => {
+            area.textContent = "Não foi possível carregar esta imagem.";
+        };
+
+        area.appendChild(imagem);
+
+    }else if(tipo === "video"){
+
+        const video = document.createElement("video");
+
+        video.src = url;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = "auto";
+
+        video.onerror = () => {
+            area.textContent = "Não foi possível carregar este vídeo.";
+        };
+
+        area.appendChild(video);
+
+        video.play().catch(error => {
+            console.warn("Reprodução automática bloqueada:", error);
+        });
+
+    }else{
+
+        area.textContent = "Não existe pré-visualização disponível para este tipo de arquivo.";
+
+    }
+
+    modal.classList.add("aberto");
+}
+
+
+// Fecha a janela de visualização.
+function fecharVisualizacao(event){
+
+    if(
+        event &&
+        event.target.id !== "modalVisualizacao"
+    ){
+        return;
+    }
+
+    const modal = document.getElementById("modalVisualizacao");
+    const area = document.getElementById("conteudoVisualizacao");
+
+    const video = area.querySelector("video");
+
+    if(video){
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+    }
+
+    area.replaceChildren();
+    modal.classList.remove("aberto");
+}
+
+
+// Permite fechar pressionando ESC.
+document.addEventListener("keydown", event => {
+
+    if(event.key === "Escape"){
+        fecharVisualizacao();
+    }
+
+});
+
+
+/* =====================================================
    CARREGAMENTO DAS MÍDIAS
 ===================================================== */
 
@@ -1881,143 +2246,236 @@ function atualizarDashboard(){
 
 function renderizarBiblioteca(){
 
- const grade=document.getElementById("gradeMidias");
+    const grade = document.getElementById("gradeMidias");
 
- if(!grade) return;
+    if(!grade) return;
 
- const pesquisa=(document.getElementById("pesquisaMidias")?.value || "")
-  .trim()
-  .toLowerCase();
+    const pesquisa = (
+        document.getElementById("pesquisaMidias")?.value || ""
+    ).trim().toLowerCase();
 
- const filtroTipo=document.getElementById("filtroTipo")?.value || "todos";
- const filtroStatus=document.getElementById("filtroStatus")?.value || "todos";
+    const filtroTipo =
+        document.getElementById("filtroTipo")?.value || "todos";
 
- const filtradas=midias.filter(midia=>{
+    const filtroStatus =
+        document.getElementById("filtroStatus")?.value || "todos";
 
-  const titulo=String(midia.titulo || "Sem título").toLowerCase();
+    const filtradas = midias.filter(midia => {
 
-  const tipo=classificarTipo(midia.tipo);
+        const titulo = String(
+            midia.titulo || "Sem título"
+        ).toLowerCase();
 
-  const correspondePesquisa=titulo.includes(pesquisa);
+        const tipo = classificarTipo(midia.tipo);
 
-  const correspondeTipo=
-   filtroTipo==="todos" || tipo===filtroTipo;
+        const correspondePesquisa = titulo.includes(pesquisa);
 
-  const correspondeStatus=
-   filtroStatus==="todos" ||
-   (filtroStatus==="ativo" && midia.ativo===true) ||
-   (filtroStatus==="inativo" && midia.ativo!==true);
+        const correspondeTipo =
+            filtroTipo === "todos" || tipo === filtroTipo;
 
-  return correspondePesquisa && correspondeTipo && correspondeStatus;
- });
+        const correspondeStatus =
+            filtroStatus === "todos" ||
+            (filtroStatus === "ativo" && midia.ativo === true) ||
+            (filtroStatus === "inativo" && midia.ativo !== true);
 
- document.getElementById("quantidadeResultados").textContent=
-  filtradas.length+" de "+midias.length+" mídias encontradas";
+        return correspondePesquisa &&
+               correspondeTipo &&
+               correspondeStatus;
+    });
 
- grade.innerHTML="";
+    document.getElementById("quantidadeResultados").textContent =
+        filtradas.length + " de " + midias.length + " mídias encontradas";
 
- if(!filtradas.length){
+    grade.innerHTML = "";
 
-  grade.innerHTML=`
-   <div class="lista-vazia">
-    <strong>Nenhuma mídia encontrada</strong>
-    <span>Tente mudar a pesquisa ou os filtros selecionados.</span>
-   </div>
-  `;
+    if(!filtradas.length){
 
-  return;
- }
+        grade.innerHTML = `
+            <div class="lista-vazia">
+                <strong>Nenhuma mídia encontrada</strong>
+                <span>Tente mudar a pesquisa ou os filtros selecionados.</span>
+            </div>
+        `;
 
- filtradas.forEach(midia=>{
+        return;
+    }
 
-  const tipo=classificarTipo(midia.tipo);
-  const ativa=midia.ativo===true;
+    filtradas.forEach(midia => {
 
-  const icone=
-   tipo==="video" ? "▷" :
-   tipo==="imagem" ? "▣" : "▤";
+        const tipo = classificarTipo(midia.tipo);
+        const ativa = midia.ativo === true;
+        const url = enderecoMidiaBiblioteca(midia);
 
-  const classePreview=
-   tipo==="imagem" ? "imagem" :
-   tipo==="outro" ? "outro" : "";
+        const classePreview =
+            tipo === "imagem" ? "imagem" :
+            tipo === "outro" ? "outro" : "";
 
-  const card=document.createElement("article");
-  card.className="midia-card";
+        const card = document.createElement("article");
+        card.className = "midia-card";
 
-  const preview=document.createElement("div");
-  preview.className="midia-preview "+classePreview;
+        // ÁREA DE PRÉ-VISUALIZAÇÃO
+        const preview = document.createElement("div");
+        preview.className = "midia-preview " + classePreview;
 
-  const tipoBadge=document.createElement("span");
-  tipoBadge.className="preview-tipo";
-  tipoBadge.textContent=nomeTipo(midia.tipo);
+        // IMAGEM
+        if(tipo === "imagem" && url){
 
-  const statusBadge=document.createElement("span");
-  statusBadge.className="preview-status "+(ativa?"ativo":"inativo");
-  statusBadge.textContent=ativa?"Ativa":"Inativa";
+            const imagem = document.createElement("img");
 
-  const previewIcone=document.createElement("span");
-  previewIcone.className="preview-icone";
-  previewIcone.textContent=icone;
+            imagem.src = url;
+            imagem.alt = midia.titulo || "Imagem";
+            imagem.loading = "lazy";
 
-  preview.append(tipoBadge,statusBadge,previewIcone);
+            imagem.addEventListener("click", () => {
+                abrirVisualizacao(midia);
+            });
 
-  const conteudo=document.createElement("div");
-  conteudo.className="midia-conteudo";
+            imagem.onerror = () => {
+                imagem.remove();
 
-  const titulo=document.createElement("div");
-  titulo.className="midia-titulo";
-  titulo.textContent=midia.titulo || "Sem título";
+                const erro = document.createElement("span");
+                erro.className = "preview-icone";
+                erro.textContent = "▧";
+                erro.title = "Não foi possível carregar a imagem";
 
-  const meta=document.createElement("div");
-  meta.className="midia-meta";
+                preview.appendChild(erro);
+            };
 
-  const tipoTexto=document.createElement("span");
-  tipoTexto.textContent=nomeTipo(midia.tipo);
+            preview.appendChild(imagem);
 
-  const duracaoTexto=document.createElement("span");
-  duracaoTexto.textContent=
-   tipo==="video" ? "Conteúdo em vídeo" : "Duração de exibição";
+        // VÍDEO
+        }else if(tipo === "video" && url){
 
-  meta.append(tipoTexto,duracaoTexto);
+            const video = document.createElement("video");
 
-  const acoes=document.createElement("div");
-  acoes.className="midia-acoes";
+            video.src = url;
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+            video.muted = true;
 
-  const duracaoCampo=document.createElement("div");
-  duracaoCampo.className="duracao-campo";
+            video.addEventListener("error", () => {
+                video.replaceWith(
+                    document.createTextNode("Vídeo indisponível")
+                );
+            });
 
-  const label=document.createElement("label");
-  label.textContent="Seg.";
+            preview.appendChild(video);
 
-  const input=document.createElement("input");
-  input.type="number";
-  input.min="1";
-  input.max="3600";
-  input.value=midia.duracao_segundos || 10;
-  input.title="Duração em segundos";
+        }else{
 
-  input.addEventListener("change",()=>{
-   atualizarDuracao(midia.id,input.value);
-  });
+            const icone = document.createElement("span");
 
-  duracaoCampo.append(label,input);
+            icone.className = "preview-icone";
 
-  const botao=document.createElement("button");
-  botao.className="btn "+(ativa?"btn-vermelho":"btn-verde");
-  botao.textContent=ativa?"Desativar":"Ativar";
+            icone.textContent =
+                tipo === "imagem" ? "▣" :
+                tipo === "video" ? "▷" : "▤";
 
-  botao.addEventListener("click",()=>{
-   alternarStatus(midia);
-  });
+            preview.appendChild(icone);
+        }
 
-  acoes.append(duracaoCampo,botao);
-  conteudo.append(titulo,meta,acoes);
-  card.append(preview,conteudo);
+        // IDENTIFICAÇÃO DO TIPO
+        const tipoBadge = document.createElement("span");
 
-  grade.appendChild(card);
- });
+        tipoBadge.className = "preview-tipo";
+        tipoBadge.textContent = nomeTipo(midia.tipo);
+
+        // STATUS
+        const statusBadge = document.createElement("span");
+
+        statusBadge.className =
+            "preview-status " + (ativa ? "ativo" : "inativo");
+
+        statusBadge.textContent = ativa ? "Ativa" : "Inativa";
+
+        preview.append(tipoBadge, statusBadge);
+
+        // BOTÃO PARA AMPLIAR
+        if(tipo === "imagem" || tipo === "video"){
+
+            const ampliar = document.createElement("button");
+
+            ampliar.type = "button";
+            ampliar.className = "preview-ampliar";
+            ampliar.textContent = "⛶ Ampliar";
+
+            ampliar.addEventListener("click", () => {
+                abrirVisualizacao(midia);
+            });
+
+            preview.appendChild(ampliar);
+        }
+
+        // CONTEÚDO DO CARTÃO
+        const conteudo = document.createElement("div");
+        conteudo.className = "midia-conteudo";
+
+        const titulo = document.createElement("div");
+
+        titulo.className = "midia-titulo";
+        titulo.textContent = midia.titulo || "Sem título";
+
+        const meta = document.createElement("div");
+        meta.className = "midia-meta";
+
+        const tipoTexto = document.createElement("span");
+        tipoTexto.textContent = nomeTipo(midia.tipo);
+
+        const duracaoTexto = document.createElement("span");
+
+        duracaoTexto.textContent =
+            tipo === "video"
+                ? "Conteúdo em vídeo"
+                : "Duração de exibição";
+
+        meta.append(tipoTexto, duracaoTexto);
+
+        // AÇÕES
+        const acoes = document.createElement("div");
+        acoes.className = "midia-acoes";
+
+        const duracaoCampo = document.createElement("div");
+        duracaoCampo.className = "duracao-campo";
+
+        const label = document.createElement("label");
+        label.textContent = "Seg.";
+
+        const input = document.createElement("input");
+
+        input.type = "number";
+        input.min = "1";
+        input.max = "3600";
+        input.value = midia.duracao_segundos || 10;
+        input.title = "Duração em segundos";
+
+        input.addEventListener("change", () => {
+            atualizarDuracao(midia.id, input.value);
+        });
+
+        duracaoCampo.append(label, input);
+
+        const botao = document.createElement("button");
+
+        botao.className =
+            "btn " + (ativa ? "btn-vermelho" : "btn-verde");
+
+        botao.textContent = ativa ? "Desativar" : "Ativar";
+
+        botao.addEventListener("click", () => {
+            alternarStatus(midia);
+        });
+
+        acoes.append(duracaoCampo, botao);
+
+        conteudo.append(titulo, meta, acoes);
+
+        card.append(preview, conteudo);
+
+        grade.appendChild(card);
+
+    });
 }
-
 
 /* =====================================================
    SEGURANÇA: TEXTO HTML
@@ -2218,6 +2676,478 @@ async function sincronizar(){
   botao.textContent="⟳ Sincronizar agora";
 
  }
+}
+
+
+// =====================================
+// SELEÇÃO DE ARQUIVOS PARA UPLOAD
+// =====================================
+
+const campoArquivosUpload = document.getElementById("arquivosUpload");
+
+if (campoArquivosUpload) {
+    campoArquivosUpload.addEventListener("change", function () {
+
+        const arquivos = Array.from(this.files);
+
+        const lista = document.getElementById("listaArquivosUpload");
+        const botao = document.getElementById("btnEnviarArquivos");
+
+        if (arquivos.length === 0) {
+            lista.textContent = "Nenhum arquivo selecionado.";
+            botao.disabled = true;
+            return;
+        }
+
+        let html = "";
+
+        arquivos.forEach((arquivo, indice) => {
+
+            const tamanhoMB = (arquivo.size / (1024 * 1024)).toFixed(2);
+
+            html += `
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:12px;
+                    padding:12px;
+                    margin-bottom:8px;
+                    background:#fff;
+                    border:1px solid #eee5df;
+                    border-radius:8px;
+                ">
+                    <div style="min-width:0">
+                        <strong style="display:block;overflow-wrap:anywhere;color:var(--texto)">
+                            ${escapeHTML(arquivo.name)}
+                        </strong>
+
+                        <span style="font-size:10px;color:var(--cinza)">
+                            ${tamanhoMB} MB
+                        </span>
+                    </div>
+
+                    <span style="font-size:10px;color:var(--verde)">
+                        Selecionado
+                    </span>
+                </div>
+            `;
+        });
+
+        lista.innerHTML = `
+            <p style="margin-bottom:12px">
+                <strong>${arquivos.length}</strong>
+                arquivo(s) selecionado(s):
+            </p>
+            ${html}
+        `;
+
+        botao.disabled = false;
+    });
+}
+
+
+
+// =============================================
+// UPLOAD DIRETO PARA O GOOGLE DRIVE
+// =============================================
+
+const TAMANHO_PARTE_UPLOAD = 8 * 1024 * 1024; // 8 MB
+const LIMITE_UPLOAD = 1024 * 1024 * 1024; // 1 GB
+
+// Atualiza a barra de progresso
+function atualizarProgressoUpload(percentual, texto) {
+    const progresso = Math.min(100, Math.max(0, percentual));
+
+    const barra = document.getElementById("barraUpload");
+    const percentualTexto = document.getElementById("percentualUpload");
+    const textoProgresso = document.getElementById("textoProgressoUpload");
+    const areaProgresso = document.getElementById("progressoUpload");
+
+    areaProgresso.style.display = "block";
+    barra.style.width = progresso + "%";
+    percentualTexto.textContent = Math.floor(progresso) + "%";
+    textoProgresso.textContent = texto;
+}
+
+// Chama a Edge Function upload-drive
+async function chamarUploadDrive(dados, token) {
+
+    const { data, error } = await db.functions.invoke(
+        "upload-drive",
+        {
+            body: dados,
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (error) {
+        let detalhe = error.message || "Erro ao comunicar com o Supabase.";
+
+        try {
+            if (error.context && typeof error.context.json === "function") {
+                const resposta = await error.context.json();
+                detalhe = resposta.erro || resposta.message || detalhe;
+            }
+        } catch (_) {}
+
+        throw new Error(detalhe);
+    }
+
+    if (!data || !data.sucesso) {
+        throw new Error(
+            data?.erro || "A operação de upload não foi concluída."
+        );
+    }
+
+    return data;
+}
+
+// Envia o arquivo diretamente para o Google Drive
+function enviarParteGoogleDrive(
+    uploadUrl,
+    arquivo,
+    inicio,
+    fim,
+    aoProgredir
+) {
+
+    return new Promise((resolve, reject) => {
+
+        const xhr = new XMLHttpRequest();
+
+        const parte = arquivo.slice(inicio, fim);
+
+        xhr.open("PUT", uploadUrl, true);
+
+        xhr.setRequestHeader(
+            "Content-Type",
+            arquivo.type
+        );
+
+        xhr.setRequestHeader(
+            "Content-Range",
+            `bytes ${inicio}-${fim - 1}/${arquivo.size}`
+        );
+
+        xhr.upload.onprogress = function(evento) {
+
+            if (evento.lengthComputable) {
+                aoProgredir(inicio + evento.loaded);
+            }
+
+        };
+
+        xhr.onload = function() {
+
+            if (xhr.status === 308) {
+                resolve({
+                    concluido: false
+                });
+                return;
+            }
+
+            if (xhr.status === 200 || xhr.status === 201) {
+
+                let resposta = {};
+
+                try {
+                    resposta = JSON.parse(xhr.responseText || "{}");
+                } catch (_) {}
+
+                resolve({
+                    concluido: true,
+                    arquivo: resposta
+                });
+
+                return;
+            }
+
+            reject(
+                new Error(
+                    `Google Drive retornou HTTP ${xhr.status}: ${xhr.responseText || xhr.statusText}`
+                )
+            );
+        };
+
+        xhr.onerror = function() {
+            reject(
+                new Error(
+                    "Falha de rede ou bloqueio CORS durante o envio ao Google Drive."
+                )
+            );
+        };
+
+        xhr.onabort = function() {
+            reject(new Error("Envio interrompido."));
+        };
+
+        xhr.send(parte);
+
+    });
+}
+
+// Envia um arquivo completo em partes
+async function enviarArquivoEmPartes(
+    arquivo,
+    uploadUrl,
+    progressoInicial,
+    tamanhoTotal
+) {
+
+    let posicao = 0;
+
+    while (posicao < arquivo.size) {
+
+        const fim = Math.min(
+            posicao + TAMANHO_PARTE_UPLOAD,
+            arquivo.size
+        );
+
+        const resultado = await enviarParteGoogleDrive(
+            uploadUrl,
+            arquivo,
+            posicao,
+            fim,
+            function(bytesEnviados) {
+
+                const totalEnviado =
+                    progressoInicial + bytesEnviados;
+
+                const percentual =
+                    (totalEnviado / tamanhoTotal) * 100;
+
+                atualizarProgressoUpload(
+                    percentual,
+                    `Enviando ${arquivo.name}...`
+                );
+
+            }
+        );
+
+        posicao = fim;
+
+        if (resultado.concluido) {
+            return resultado.arquivo;
+        }
+    }
+
+    throw new Error(
+        "O Google Drive não confirmou a conclusão do envio."
+    );
+}
+
+// =============================================
+// FUNÇÃO PRINCIPAL DO BOTÃO ENVIAR
+// =============================================
+
+async function enviarArquivos() {
+
+    const campo = document.getElementById("arquivosUpload");
+    const botao = document.getElementById("btnEnviarArquivos");
+    const mensagem = document.getElementById("mensagemUpload");
+
+    const arquivos = Array.from(campo.files || []);
+
+    if (arquivos.length === 0) {
+        mensagem.textContent = "Selecione pelo menos um arquivo.";
+        return;
+    }
+
+    // Validação dos arquivos antes de iniciar
+    for (const arquivo of arquivos) {
+
+        if (!arquivo.type.startsWith("image/") &&
+            !arquivo.type.startsWith("video/")) {
+
+            mensagem.textContent =
+                `Arquivo não permitido: ${arquivo.name}`;
+
+            return;
+        }
+
+        if (arquivo.size <= 0) {
+            mensagem.textContent =
+                `O arquivo está vazio: ${arquivo.name}`;
+
+            return;
+        }
+
+        if (arquivo.size > LIMITE_UPLOAD) {
+            mensagem.textContent =
+                `O arquivo ${arquivo.name} ultrapassa o limite de 1 GB.`;
+
+            return;
+        }
+    }
+
+    const tamanhoTotal = arquivos.reduce(
+        (total, arquivo) => total + arquivo.size,
+        0
+    );
+
+    let tamanhoConcluido = 0;
+    let quantidadeConcluida = 0;
+    const erros = [];
+
+    botao.disabled = true;
+    campo.disabled = true;
+
+    mensagem.style.color = "var(--texto)";
+    mensagem.textContent = "Preparando envio...";
+
+    atualizarProgressoUpload(0, "Preparando arquivos...");
+
+    try {
+
+        const { data: sessaoData, error: sessaoError } =
+            await db.auth.getSession();
+
+        if (sessaoError) {
+            throw sessaoError;
+        }
+
+        const sessao = sessaoData.session;
+
+        if (!sessao?.access_token) {
+            throw new Error(
+                "Sua sessão expirou. Entre novamente no painel."
+            );
+        }
+
+        for (let i = 0; i < arquivos.length; i++) {
+
+            const arquivo = arquivos[i];
+
+            try {
+
+                // ETAPA 1: SOLICITAR SESSÃO AO SUPABASE
+
+                atualizarProgressoUpload(
+                    (tamanhoConcluido / tamanhoTotal) * 100,
+                    `Preparando ${arquivo.name}...`
+                );
+
+                const inicio = await chamarUploadDrive(
+                    {
+                        acao: "iniciar",
+                        nome: arquivo.name,
+                        mimeType: arquivo.type,
+                        tamanho: arquivo.size
+                    },
+                    sessao.access_token
+                );
+
+                if (!inicio.uploadUrl) {
+                    throw new Error(
+                        "O Google Drive não forneceu uma sessão de envio."
+                    );
+                }
+
+                // ETAPA 2: ENVIAR DIRETAMENTE AO GOOGLE DRIVE
+
+                const resultadoDrive = await enviarArquivoEmPartes(
+                arquivo,
+                inicio.uploadUrl,
+                tamanhoConcluido,
+                tamanhoTotal
+                );
+
+                if (!resultadoDrive || !resultadoDrive.id) {
+                throw new Error(
+                "O Google Drive não retornou o identificador do arquivo."
+    );
+}
+
+                // ETAPA 3: CADASTRAR METADADOS NO SUPABASE
+
+                atualizarProgressoUpload(
+                    ((tamanhoConcluido + arquivo.size) / tamanhoTotal) * 100,
+                    `Finalizando ${arquivo.name}...`
+                );
+
+               const finalizacao = await chamarUploadDrive(
+               {
+               acao: "finalizar",
+               fileId: resultadoDrive.id
+               },
+                  sessao.access_token
+                );
+
+                tamanhoConcluido += arquivo.size;
+                quantidadeConcluida++;
+
+                console.log(
+                    "Arquivo cadastrado:",
+                    finalizacao.arquivo
+                );
+
+            } catch (erroArquivo) {
+
+                console.error(
+                    `Erro ao enviar ${arquivo.name}:`,
+                    erroArquivo
+                );
+
+                erros.push(
+                    `${arquivo.name}: ${erroArquivo.message}`
+                );
+
+                // Os arquivos seguintes continuam sendo processados.
+                tamanhoConcluido += arquivo.size;
+            }
+        }
+
+        if (typeof carregarMidias === "function") {
+            await carregarMidias();
+        }
+
+        if (erros.length === 0) {
+
+            atualizarProgressoUpload(
+                100,
+                "Todos os arquivos foram enviados!"
+            );
+
+            mensagem.style.color = "var(--verde)";
+            mensagem.textContent =
+                `${quantidadeConcluida} arquivo(s) enviado(s) e cadastrado(s) com sucesso.`;
+
+            campo.value = "";
+            document.getElementById("listaArquivosUpload").textContent =
+                "Nenhum arquivo selecionado.";
+
+        } else {
+
+            atualizarProgressoUpload(
+                (tamanhoConcluido / tamanhoTotal) * 100,
+                "Envio finalizado com algumas falhas."
+            );
+
+            mensagem.style.color = "var(--vermelho)";
+            mensagem.innerHTML =
+                `<strong>${quantidadeConcluida} arquivo(s) enviado(s).</strong><br>` +
+                erros.map(escapeHTML).join("<br>");
+        }
+
+    } catch (erro) {
+
+        console.error("Erro geral no upload:", erro);
+
+        mensagem.style.color = "var(--vermelho)";
+        mensagem.textContent =
+            erro.message || "Não foi possível realizar o envio.";
+
+    } finally {
+
+        botao.disabled = false;
+        campo.disabled = false;
+
+        botao.textContent = "⇧ Enviar para o Google Drive";
+
+    }
 }
 
 
