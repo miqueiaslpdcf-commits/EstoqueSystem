@@ -2,7 +2,7 @@ body {
     font-family: Arial;
 
     /* MESMO FUNDO DO HOME */
-    background: url("../../assets/home2.png") center/cover no-repeat fixed;
+    background: url("../assets/home2.png") center/cover no-repeat fixed;
 
     margin: 0;
     padding: 20px;
