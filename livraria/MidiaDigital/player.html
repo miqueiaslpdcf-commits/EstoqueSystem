@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Player Digital - Livraria</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -25,7 +22,7 @@ html,body{
  overflow:hidden;
  background:#000;
  color:#fff;
- font-family:'Segoe UI', Tahoma, sans-serif;
+ font-family:'Segoe UI',Tahoma,sans-serif;
 }
 
 #player{
@@ -56,10 +53,6 @@ html,body{
  display:block;
 }
 
-/* -------------------------------------------------- */
-/* FUNDOS AUTOMÁTICOS PARA VÍDEOS EM FORMATO RETRATO  */
-/* Degradê + vídeo espelhado, desfocado e iluminado   */
-/* -------------------------------------------------- */
 .video-cena{
  position:absolute;
  inset:0;
@@ -110,16 +103,10 @@ html,body{
  background:#000;
 }
 
-
-
-/* =========================================
-   CENÁRIOS PUBLICITÁRIOS - PROPORÇÃO 16:9
-========================================= */
-
 .video-cenario{
  position:absolute;
- width:min(100vw, 177.7778vh);
- height:min(100vh, 56.25vw);
+ width:min(100vw,177.7778vh);
+ height:min(100vh,56.25vw);
  left:50%;
  top:50%;
  transform:translate(-50%,-50%);
@@ -138,27 +125,13 @@ html,body{
  animation:none;
 }
 
-@keyframes movimentoCenario{
- from{transform:scale(1);}
- to{transform:scale(1.035);}
-}
-
-
-
-
-/* =========================================
-   EXPOSITOR COM POSICIONAMENTO AUTOMÁTICO
-========================================= */
-
 .expositor-tela{
  position:absolute;
  z-index:2;
-
- left:var(--tela-x, 37.1%);
- top:var(--tela-y, 6.4%);
- width:var(--tela-w, 25.8%);
- height:var(--tela-h, 81.6%);
-
+ left:var(--tela-x,37.1%);
+ top:var(--tela-y,6.4%);
+ width:var(--tela-w,25.8%);
+ height:var(--tela-h,81.6%);
  overflow:hidden;
  background:#000;
 }
@@ -174,24 +147,35 @@ html,body{
  background:#000;
 }
 
-
 #mensagem{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ background:
+  linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.40)),
+  url("../../assets/home2.png") center center / cover no-repeat;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:#fff;
  text-align:center;
+ z-index:5;
  padding:30px;
- color:#ddd;
 }
 
 #mensagem h1{
- font-size:30px;
- font-family:'Segoe UI', Tahoma, sans-serif;
- font-weight:600;
+ font-size:58px;
+ color:#fff;
+ letter-spacing:5px;
+ text-shadow:0 3px 15px rgba(0,0,0,.8);
 }
 
 #mensagem p{
- font-size:17px;
- color:#aaa;
- font-family:'Segoe UI', Tahoma, sans-serif;
- font-weight:400;
+ font-size:23px;
+ color:#fff;
+ text-shadow:0 2px 10px #000;
 }
 
 #status{
@@ -201,6 +185,7 @@ html,body{
  font-size:11px;
  color:#777;
  opacity:.5;
+ z-index:6;
 }
 
 #contador{
@@ -210,16 +195,14 @@ html,body{
  font-size:12px;
  color:#aaa;
  opacity:.5;
+ z-index:6;
 }
 
 #iniciar{
  position:absolute;
  inset:0;
  background:
-  linear-gradient(
-   rgba(0,0,0,.35),
-   rgba(0,0,0,.55)
-  ),
+  linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),
   url("../../assets/home.jpg") center center / cover no-repeat;
  display:flex;
  align-items:center;
@@ -227,7 +210,7 @@ html,body{
  flex-direction:column;
  gap:18px;
  z-index:10;
- font-family:'Segoe UI', Tahoma, sans-serif;
+ font-family:'Segoe UI',Tahoma,sans-serif;
 }
 
 #iniciar h1{
@@ -246,7 +229,7 @@ html,body{
  font-weight:bold;
  cursor:pointer;
  box-shadow:0 5px 20px rgba(0,0,0,.35);
- font-family:'Segoe UI', Tahoma, sans-serif;
+ font-family:'Segoe UI',Tahoma,sans-serif;
 }
 
 #iniciar button:hover{
@@ -257,81 +240,27 @@ html,body{
  color:#fff;
  font-size:14px;
  text-shadow:0 2px 8px #000;
- font-family:'Segoe UI', Tahoma, sans-serif;
 }
 
-#mensagem {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-
-    background:
-        linear-gradient(
-            rgba(0, 0, 0, 0.25),
-            rgba(0, 0, 0, 0.40)
-        ),
-        url("../../assets/home2.png") center center / cover no-repeat;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    color: #fff;
-    text-align: center;
-    z-index: 5;
+@media(max-width:600px){
+ #mensagem h1{font-size:36px;}
+ #mensagem p{font-size:17px;}
+ #iniciar h1{font-size:27px;}
+ #iniciar button{font-size:15px;padding:15px 25px;}
 }
-
-#mensagem h1 {
-    font-size: 58px;
-    color: #fff;
-    letter-spacing: 5px;
-    text-shadow: 0 3px 15px rgba(0, 0, 0, 0.8);
-}
-
-#mensagem p {
-    font-size: 23px;
-    color: #fff;
-    text-shadow: 0 2px 10px #000;
-}
-
-/* =========================================
-   PLAYER EM TELA CHEIA
-========================================= */
-
-html:fullscreen,
-body:fullscreen,
-#player:fullscreen {
-    width: 100vw;
-    height: 100vh;
-    background: #000;
-}
-
-#conteudo {
-    width: 100%;
-    height: 100%;
-}
-
-#conteudo img,
-#conteudo video {
-    max-width: 100%;
-    max-height: 100%;
-}
-
-
 </style>
 </head>
 
 <body>
 
 <div id="player">
+
 <audio id="musicaAmbiente" preload="auto"></audio>
 
 <div id="conteudo"></div>
 
- <div id="contador"></div>
- <div id="status">Conectando</div>
+<div id="contador"></div>
+<div id="status">Conectando</div>
 
 </div>
 
@@ -342,13 +271,12 @@ body:fullscreen,
 </div>
 
 <script>
-const SUPABASE_URL = "https://bcvsdpkmhqurxqvzltso.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ZvfkRAQxrErL0_KrNC4uuw_31PZQEr8";
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+// =============================================
+// CONFIGURAÇÃO DA API
+// =============================================
+
+const URL_API = "https://script.google.com/macros/s/AKfycbwHffV7-77JrlMqpmW7vG_uPwMI-XJIPbqyxJDnmi4Q4wYNaB0pCIIbm1f2ioj3WGcI/exec";
 
 const DURACAO_PADRAO = 10;
 const INTERVALO_ATUALIZACAO = 60000;
@@ -358,10 +286,153 @@ let indiceAtual = 0;
 let temporizador = null;
 let iniciado = false;
 let carregando = false;
+let execucaoAtual = 0;
 
 const conteudo = document.getElementById("conteudo");
 const statusEl = document.getElementById("status");
 const contador = document.getElementById("contador");
+
+
+// =============================================
+// CONEXÃO COM A API DO GOOGLE APPS SCRIPT
+// =============================================
+
+async function consultarAPI(acao){
+
+ const resposta = await fetch(
+  URL_API + "?acao=" + encodeURIComponent(acao) + "&t=" + Date.now(),
+  {
+   method:"GET",
+   cache:"no-store"
+  }
+ );
+
+ if(!resposta.ok){
+  throw new Error("Erro HTTP " + resposta.status);
+ }
+
+ const resultado = await resposta.json();
+
+ return resultado;
+}
+
+
+// =============================================
+// CARREGAR MÍDIAS DO GOOGLE SHEETS
+// =============================================
+
+async function carregarMidias(){
+
+ try{
+
+  statusEl.textContent = "Atualizando programação...";
+
+  const resultado = await consultarAPI("listarMidias");
+
+  // A API pode retornar diretamente um array
+  // ou um objeto contendo a lista de mídias.
+
+  let dados = [];
+
+  if(Array.isArray(resultado)){
+   dados = resultado;
+  }else if(Array.isArray(resultado.midias)){
+   dados = resultado.midias;
+  }else if(Array.isArray(resultado.dados)){
+   dados = resultado.dados;
+  }else if(Array.isArray(resultado.data)){
+   dados = resultado.data;
+  }
+
+  midias = dados
+   .filter(m => m.ativo === true || String(m.ativo).toLowerCase() === "true" || String(m.ativo) === "1")
+   .sort((a,b) => {
+
+    const ordemA = Number(a.ordem || 0);
+    const ordemB = Number(b.ordem || 0);
+
+    if(ordemA !== ordemB){
+     return ordemA - ordemB;
+    }
+
+    return String(a.titulo || "").localeCompare(
+     String(b.titulo || ""),
+     "pt-BR"
+    );
+
+   });
+
+  if(!midias.length){
+
+   mostrarMensagem(
+    "Nenhuma mídia ativa",
+    "Ative conteúdos no painel administrativo."
+   );
+
+   statusEl.textContent = "Sem mídias";
+
+   return false;
+  }
+
+  statusEl.textContent = midias.length + " mídias disponíveis";
+
+  return true;
+
+ }catch(error){
+
+  console.error("Erro ao carregar mídias:",error);
+
+  statusEl.textContent = "Erro de conexão";
+
+  mostrarMensagem(
+   "Não foi possível carregar",
+   "Verifique a conexão com a API do Player Digital."
+  );
+
+  return false;
+ }
+
+}
+
+
+// =============================================
+// ENDEREÇOS DAS MÍDIAS NO GOOGLE DRIVE
+// =============================================
+
+function enderecoMidia(midia){
+
+ // Se o campo "arquivo" já contém uma URL completa
+ // (por exemplo, um endereço do ImageKit), utiliza-a diretamente.
+ const arquivo = String(midia.arquivo || "").trim();
+
+ if(/^https?:\/\//i.test(arquivo)){
+  return arquivo;
+ }
+
+ // Compatibilidade com mídias antigas armazenadas no Google Drive.
+ const id = midia.drive_file_id || arquivo;
+
+ if(!id) return null;
+
+ const tipo = String(midia.tipo || "").toLowerCase();
+
+ if(tipo === "imagem" || tipo === "image" || tipo === "png" || tipo === "jpg" || tipo === "jpeg"){
+
+  return "https://drive.google.com/thumbnail?id=" +
+   encodeURIComponent(id) +
+   "&sz=w2000";
+
+ }
+
+ if(tipo === "video" || tipo === "vídeo" || tipo === "mp4"){
+
+  return "https://drive.google.com/uc?export=download&id=" +
+   encodeURIComponent(id);
+
+ }
+
+ return null;
+}
 
 
 // =============================================
@@ -376,7 +447,8 @@ const cenariosPublicidade = [
  "img3.png",
  "img4.png",
  "img5.png",
- "img6.png"
+ "img6.png",
+ "img7.png",
 ];
 
 let ultimoCenario = null;
@@ -403,10 +475,9 @@ function escolherCenario(){
 }
 
 
-
-// ---------------------------------------------
-// PLAYLIST MUSICAL - LIVRARIA DA PRAÇA
-// ---------------------------------------------
+// =============================================
+// PLAYLIST MUSICAL
+// =============================================
 
 const musicaAmbiente = document.getElementById("musicaAmbiente");
 
@@ -414,18 +485,17 @@ const PASTA_MUSICAS = "../../assets/musicas/";
 
 const VOLUME_MUSICA = 0.25;
 
-// Adicione aqui os nomes dos arquivos MP3.
 const playlistMusicas = [
-    "msc1.mp3",
-    "msc2.mp3",
-    "msc3.mp3",
-    "msc4.mp3",
-    "msc5.mp3",
-    "msc6.mp3",
-    "msc7.mp3",
-    "msc8.mp3",
-    "msc9.mp3",
-    "msc10.mp3"
+ "msc1.mp3",
+ "msc2.mp3",
+ "msc3.mp3",
+ "msc4.mp3",
+ "msc5.mp3",
+ "msc6.mp3",
+ "msc7.mp3",
+ "msc8.mp3",
+ "msc9.mp3",
+ "msc10.mp3"
 ];
 
 let filaMusicas = [];
@@ -434,141 +504,150 @@ let ultimaMusica = null;
 musicaAmbiente.volume = VOLUME_MUSICA;
 musicaAmbiente.loop = false;
 
-const VOLUME_IMAGEM = 0.20; // 25%
-const VOLUME_VIDEO = 0.01;   // 12%
-const TEMPO_FADE = 2000;    // 2 segundos
+const VOLUME_IMAGEM = 0.20;
+const VOLUME_VIDEO = 0.01;
+const TEMPO_FADE = 2000;
 
 let fadeInterval = null;
 
-function alterarVolumeGradualmente(volumeDestino) {
-    if (fadeInterval) {
-        clearInterval(fadeInterval);
-    }
+function alterarVolumeGradualmente(volumeDestino){
 
-    const volumeInicial = musicaAmbiente.volume;
-    const diferenca = volumeDestino - volumeInicial;
-    const passos = 40;
-    const intervalo = TEMPO_FADE / passos;
-    let passoAtual = 0;
+ if(fadeInterval){
+  clearInterval(fadeInterval);
+ }
 
-    fadeInterval = setInterval(() => {
-        passoAtual++;
+ const volumeInicial = musicaAmbiente.volume;
+ const diferenca = volumeDestino - volumeInicial;
+ const passos = 40;
+ const intervalo = TEMPO_FADE / passos;
 
-        const progresso = passoAtual / passos;
+ let passoAtual = 0;
 
-        musicaAmbiente.volume = Math.max(
-            0,
-            Math.min(1, volumeInicial + diferenca * progresso)
-        );
+ fadeInterval = setInterval(() => {
 
-        if (passoAtual >= passos) {
-            musicaAmbiente.volume = volumeDestino;
-            clearInterval(fadeInterval);
-            fadeInterval = null;
-        }
-    }, intervalo);
+  passoAtual++;
+
+  const progresso = passoAtual / passos;
+
+  musicaAmbiente.volume = Math.max(
+   0,
+   Math.min(1,volumeInicial + diferenca * progresso)
+  );
+
+  if(passoAtual >= passos){
+
+   musicaAmbiente.volume = volumeDestino;
+
+   clearInterval(fadeInterval);
+
+   fadeInterval = null;
+  }
+
+ },intervalo);
+
 }
 
-function volumeParaImagem() {
-    alterarVolumeGradualmente(VOLUME_IMAGEM);
-    retomarMusicaAmbiente();
+function volumeParaImagem(){
+ alterarVolumeGradualmente(VOLUME_IMAGEM);
+ retomarMusicaAmbiente();
 }
 
-function volumeParaVideo() {
-    alterarVolumeGradualmente(VOLUME_VIDEO);
-    retomarMusicaAmbiente();
+function volumeParaVideo(){
+ alterarVolumeGradualmente(VOLUME_VIDEO);
+ retomarMusicaAmbiente();
 }
 
-// Embaralha a playlist sem repetir faixas
-// antes de completar uma rodada.
 function embaralharPlaylist(){
 
-    filaMusicas = [...playlistMusicas];
+ filaMusicas = [...playlistMusicas];
 
-    for(let i = filaMusicas.length - 1; i > 0; i--){
+ for(let i = filaMusicas.length - 1; i > 0; i--){
 
-        const j = Math.floor(Math.random() * (i + 1));
+  const j = Math.floor(Math.random() * (i + 1));
 
-        [filaMusicas[i], filaMusicas[j]] =
-        [filaMusicas[j], filaMusicas[i]];
+  [filaMusicas[i],filaMusicas[j]] =
+  [filaMusicas[j],filaMusicas[i]];
 
-    }
+ }
 
-    // Evita que a primeira música da nova rodada
-    // seja igual à última da rodada anterior.
-    if(
-        filaMusicas.length > 1 &&
-        filaMusicas[0] === ultimaMusica
-    ){
-        [filaMusicas[0], filaMusicas[1]] =
-        [filaMusicas[1], filaMusicas[0]];
-    }
+ if(
+  filaMusicas.length > 1 &&
+  filaMusicas[0] === ultimaMusica
+ ){
+
+  [filaMusicas[0],filaMusicas[1]] =
+  [filaMusicas[1],filaMusicas[0]];
+
+ }
+
 }
 
-// Escolhe e reproduz a próxima música.
 function tocarProximaMusica(){
 
-    if(!playlistMusicas.length) return;
+ if(!playlistMusicas.length) return;
 
-    if(!filaMusicas.length){
-        embaralharPlaylist();
-    }
+ if(!filaMusicas.length){
+  embaralharPlaylist();
+ }
 
-    const musica = filaMusicas.shift();
+ const musica = filaMusicas.shift();
 
-    ultimaMusica = musica;
+ ultimaMusica = musica;
 
-    musicaAmbiente.src =
-        PASTA_MUSICAS + encodeURIComponent(musica);
+ musicaAmbiente.src =
+  PASTA_MUSICAS + encodeURIComponent(musica);
 
-    musicaAmbiente.load();
+ musicaAmbiente.load();
 
-    musicaAmbiente.play().catch(error => {
-        console.warn("Não foi possível tocar a música:", musica, error);
-    });
+ musicaAmbiente.play().catch(error => {
+  console.warn("Não foi possível tocar a música:",musica,error);
+ });
 
 }
 
-// Quando uma música termina, toca outra.
-musicaAmbiente.addEventListener("ended", () => {
-    tocarProximaMusica();
+musicaAmbiente.addEventListener("ended",() => {
+ tocarProximaMusica();
 });
 
-// Retoma a música quando necessário.
 function retomarMusicaAmbiente(){
 
-    if(!playlistMusicas.length) return;
+ if(!playlistMusicas.length) return;
 
-    if(!musicaAmbiente.src){
-        tocarProximaMusica();
-        return;
-    }
+ if(!musicaAmbiente.src){
+  tocarProximaMusica();
+  return;
+ }
 
-    if(musicaAmbiente.paused){
-        musicaAmbiente.play().catch(error => {
-            console.warn("Não foi possível retomar a música:", error);
-        });
-    }
+ if(musicaAmbiente.paused){
+
+  musicaAmbiente.play().catch(error => {
+   console.warn("Não foi possível retomar a música:",error);
+  });
+
+ }
 
 }
 
-// Pausa a música durante os vídeos.
 function pausarMusicaAmbiente(){
-    musicaAmbiente.pause();
+ musicaAmbiente.pause();
 }
 
-// Inicia a playlist após o clique do usuário.
 function iniciarMusicaAmbiente(){
 
-    if(!playlistMusicas.length) return;
+ if(!playlistMusicas.length) return;
 
-    embaralharPlaylist();
-    tocarProximaMusica();
+ embaralharPlaylist();
+ tocarProximaMusica();
 
 }
 
 
+// =============================================
+// MENSAGENS NA TELA
+// =============================================
+
 function mostrarMensagem(titulo,texto){
+
  const mensagem = document.createElement("div");
 
  mensagem.id = "mensagem";
@@ -579,152 +658,108 @@ function mostrarMensagem(titulo,texto){
  `;
 
  conteudo.replaceChildren(mensagem);
-}
 
-async function carregarMidias(){
- try{
-  statusEl.textContent = "Atualizando programação...";
-
-  const {data,error} = await db
-   .from("midias")
-   .select("*")
-   .eq("ativo",true)
-   .order("ordem",{ascending:true,nullsFirst:false})
-   .order("titulo",{ascending:true});
-
-  if(error) throw error;
-
-  midias = data || [];
-
-  if(!midias.length){
-   mostrarMensagem(
-    "Nenhuma mídia ativa",
-    "Ative conteúdos no painel administrativo."
-   );
-
-   statusEl.textContent = "Sem mídias";
-   return false;
-  }
-
-  statusEl.textContent = midias.length + " mídias disponíveis";
-  return true;
-
- }catch(error){
-  console.error(error);
-  statusEl.textContent = "Erro de conexão";
-
-  mostrarMensagem(
-   "Não foi possível carregar",
-   "Verifique a conexão e as permissões do Supabase."
-  );
-
-  return false;
- }
-}
-
-function enderecoMidia(midia){
- const id = midia.drive_file_id || midia.arquivo;
-
- if(!id) return null;
-
- return `${SUPABASE_URL}/functions/v1/servir-midia?fileId=${encodeURIComponent(id)}`;
 }
 
 
-
-/* =========================================
-   PRÉ-CARREGAMENTO INTELIGENTE
-========================================= */
+// =============================================
+// PRÉ-CARREGAMENTO INTELIGENTE
+// =============================================
 
 const midiasEmPrecarregamento = new Map();
 
-// Prepara uma mídia em segundo plano.
 function prepararMidia(midia){
 
-    if(!midia) return;
+ if(!midia) return;
 
-    const url = enderecoMidia(midia);
+ const url = enderecoMidia(midia);
 
-    if(!url || midiasEmPrecarregamento.has(url)) return;
+ if(!url || midiasEmPrecarregamento.has(url)) return;
 
-    if(midia.tipo === "imagem"){
+ if(String(midia.tipo).toLowerCase() === "imagem"){
 
-        const imagem = new Image();
+  const imagem = new Image();
 
-        imagem.decoding = "async";
+  imagem.decoding = "async";
 
-        const preparacao = {
-            tipo: "imagem",
-            elemento: imagem
-        };
+  midiasEmPrecarregamento.set(url,{
+   tipo:"imagem",
+   elemento:imagem
+  });
 
-        midiasEmPrecarregamento.set(url, preparacao);
+  imagem.src = url;
 
-        imagem.src = url;
+  if(imagem.decode){
+   imagem.decode().catch(()=>{});
+  }
 
-        if(imagem.decode){
-            imagem.decode().catch(()=>{});
-        }
+ }else if(String(midia.tipo).toLowerCase() === "video"){
 
-    }else if(midia.tipo === "video"){
+const video = document.createElement("video");
 
-        const video = document.createElement("video");
+video.preload = "auto";
+video.playsInline = true;
+video.muted = true;
+video.autoplay = false;
 
-        video.preload = "auto";
-        video.playsInline = true;
-        video.muted = true;
+midiasEmPrecarregamento.set(url,{
+    tipo:"video",
+    elemento:video
+});
 
-        const preparacao = {
-            tipo: "video",
-            elemento: video
-        };
+video.src = url;
+video.load();
 
-        midiasEmPrecarregamento.set(url, preparacao);
+video.addEventListener("loadeddata",() => {
+    console.log("Próximo vídeo preparado:",midia.titulo);
+},{once:true});
 
-        video.src = url;
-        video.load();
-
-    }
+}
 }
 
-// Prepara sempre a próxima mídia da playlist.
 function prepararProximaMidia(){
 
-    if(!midias.length) return;
+ if(!midias.length) return;
 
-    const proximoIndice = (indiceAtual + 1) % midias.length;
+ const proximoIndice = (indiceAtual + 1) % midias.length;
 
-    const proxima = midias[proximoIndice];
+ prepararMidia(midias[proximoIndice]);
 
-    prepararMidia(proxima);
 }
 
-// Pré-carrega os cenários publicitários.
 function precarregarCenarios(){
 
-    cenariosPublicidade.forEach(nome => {
+ cenariosPublicidade.forEach(nome => {
 
-        const imagem = new Image();
+  const imagem = new Image();
 
-        imagem.src = PASTA_CENARIOS + nome;
+  imagem.src = PASTA_CENARIOS + nome;
 
-    });
+ });
 
 }
 
 
+// =============================================
+// CONTROLE DO TEMPORIZADOR
+// =============================================
 
 function limparTemporizador(){
+
  if(temporizador){
+
   clearTimeout(temporizador);
+
   temporizador = null;
+
  }
+
 }
 
 
-/* =========================================
-   DETECÇÃO AUTOMÁTICA DA TELA PRETA
-========================================= */
+// =============================================
+// DETECÇÃO AUTOMÁTICA DA TELA DO EXPOSITOR
+// =============================================
 
 function detectarExpositorAutomaticamente(imagem){
 
@@ -735,13 +770,12 @@ function detectarExpositorAutomaticamente(imagem){
 
   if(!largura || !altura) return null;
 
-  // Analisa os pixels da imagem.
   const canvas = document.createElement("canvas");
 
   canvas.width = largura;
   canvas.height = altura;
 
-  const ctx = canvas.getContext("2d", {
+  const ctx = canvas.getContext("2d",{
    willReadFrequently:true
   });
 
@@ -751,7 +785,6 @@ function detectarExpositorAutomaticamente(imagem){
    0,0,largura,altura
   ).data;
 
-  // Identifica pixels realmente escuros.
   function pixelPreto(x,y){
 
    const i = (y * largura + x) * 4;
@@ -764,10 +797,9 @@ function detectarExpositorAutomaticamente(imagem){
    const menor = Math.min(r,g,b);
 
    return maior <= 55 && (maior - menor) <= 45;
+
   }
 
-  // Procura a maior faixa preta vertical
-  // próxima ao centro da imagem.
   let melhorVertical = null;
 
   const inicioX = Math.floor(largura * 0.42);
@@ -776,15 +808,11 @@ function detectarExpositorAutomaticamente(imagem){
   const inicioY = Math.floor(altura * 0.02);
   const fimY = Math.floor(altura * 0.98);
 
-  for(
-   let x = inicioX;
-   x <= fimX;
-   x += 2
-  ){
+  for(let x = inicioX;x <= fimX;x += 2){
 
    let inicio = -1;
 
-   for(let y = inicioY; y <= fimY; y++){
+   for(let y = inicioY;y <= fimY;y++){
 
     const preto = pixelPreto(x,y);
 
@@ -797,10 +825,7 @@ function detectarExpositorAutomaticamente(imagem){
      const final = preto && y === fimY ? y : y - 1;
      const tamanho = final - inicio + 1;
 
-     if(
-      !melhorVertical ||
-      tamanho > melhorVertical.tamanho
-     ){
+     if(!melhorVertical || tamanho > melhorVertical.tamanho){
 
       melhorVertical = {
        inicio,
@@ -812,20 +837,18 @@ function detectarExpositorAutomaticamente(imagem){
      }
 
      inicio = -1;
+
     }
+
    }
+
   }
 
-  if(
-   !melhorVertical ||
-   melhorVertical.tamanho < altura * 0.30
-  ){
+  if(!melhorVertical || melhorVertical.tamanho < altura * 0.30){
    console.warn("Não foi encontrada uma tela vertical.");
    return null;
   }
 
-  // Procura a faixa preta horizontal
-  // no meio da região vertical encontrada.
   const meioY = Math.round(
    (melhorVertical.inicio + melhorVertical.final) / 2
   );
@@ -836,11 +859,7 @@ function detectarExpositorAutomaticamente(imagem){
   const inicioHorizontal = Math.floor(largura * 0.20);
   const fimHorizontal = Math.floor(largura * 0.80);
 
-  for(
-   let x = inicioHorizontal;
-   x <= fimHorizontal;
-   x++
-  ){
+  for(let x = inicioHorizontal;x <= fimHorizontal;x++){
 
    const preto = pixelPreto(x,meioY);
 
@@ -853,10 +872,7 @@ function detectarExpositorAutomaticamente(imagem){
     const final = preto && x === fimHorizontal ? x : x - 1;
     const tamanho = final - inicio + 1;
 
-    if(
-     !melhorHorizontal ||
-     tamanho > melhorHorizontal.tamanho
-    ){
+    if(!melhorHorizontal || tamanho > melhorHorizontal.tamanho){
 
      melhorHorizontal = {
       inicio,
@@ -867,19 +883,16 @@ function detectarExpositorAutomaticamente(imagem){
     }
 
     inicio = -1;
+
    }
+
   }
 
-  if(
-   !melhorHorizontal ||
-   melhorHorizontal.tamanho < largura * 0.10
-  ){
+  if(!melhorHorizontal || melhorHorizontal.tamanho < largura * 0.10){
    console.warn("Não foi encontrada uma tela horizontal.");
    return null;
   }
 
-  // Converte os pixels para porcentagens.
-  // Pequena margem interna para evitar a moldura.
   const margem = 1;
 
   const x = melhorHorizontal.inicio + margem;
@@ -894,300 +907,303 @@ function detectarExpositorAutomaticamente(imagem){
             margem * 2;
 
   const resultado = {
-   x: x / largura * 100,
-   y: y / altura * 100,
-   w: w / largura * 100,
-   h: h / altura * 100
+   x:x / largura * 100,
+   y:y / altura * 100,
+   w:w / largura * 100,
+   h:h / altura * 100
   };
 
-  console.log(
-   "Expositor detectado automaticamente:",
-   resultado
-  );
+  console.log("Expositor detectado automaticamente:",resultado);
 
   return resultado;
 
  }catch(error){
 
-  console.error(
-   "Erro na detecção automática do expositor:",
-   error
-  );
+  console.error("Erro na detecção automática:",error);
 
   return null;
+
  }
+
 }
 
 
-let execucaoAtual = 0;
+// =============================================
+// REPRODUÇÃO DAS MÍDIAS
+// =============================================
 
 async function reproduzir(indice){
-    if(!iniciado || carregando || !midias.length) return;
 
-    const execucao = ++execucaoAtual;
-    let finalizada = false;
-    let monitorVideo = null;
+ if(!iniciado || carregando || !midias.length) return;
 
-    carregando = true;
-    limparTemporizador();
+ const execucao = ++execucaoAtual;
 
-    indiceAtual = ((indice % midias.length) + midias.length) % midias.length;
+ let finalizada = false;
+ let monitorVideo = null;
 
-    const midia = midias[indiceAtual];
-    const url = enderecoMidia(midia);
+ carregando = true;
 
-    contador.textContent = `${indiceAtual + 1} / ${midias.length}`;
+ limparTemporizador();
 
-    function avancarComSeguranca(motivo, atraso = 1500){
-        if(execucao !== execucaoAtual || finalizada) return;
+ indiceAtual = ((indice % midias.length) + midias.length) % midias.length;
 
-        finalizada = true;
-        carregando = false;
+ const midia = midias[indiceAtual];
 
-        if(monitorVideo){
-            clearInterval(monitorVideo);
-            monitorVideo = null;
-        }
+ const url = enderecoMidia(midia);
 
-        console.warn("Avançando para a próxima mídia:", motivo);
+ contador.textContent = `${indiceAtual + 1} / ${midias.length}`;
 
-        limparTemporizador();
-        temporizador = setTimeout(() => {
-            if(execucao === execucaoAtual) proximaMidia();
-        }, atraso);
+ function avancarComSeguranca(motivo,atraso = 1500){
+
+  if(execucao !== execucaoAtual || finalizada) return;
+
+  finalizada = true;
+
+  carregando = false;
+
+  if(monitorVideo){
+   clearInterval(monitorVideo);
+   monitorVideo = null;
+  }
+
+  console.warn("Avançando para a próxima mídia:",motivo);
+
+  limparTemporizador();
+
+  temporizador = setTimeout(() => {
+
+   if(execucao === execucaoAtual){
+    proximaMidia();
+   }
+
+  },atraso);
+
+ }
+
+ if(!url){
+
+  avancarComSeguranca("Mídia sem endereço válido");
+
+  return;
+ }
+
+ const tipo = String(midia.tipo || "").toLowerCase();
+
+ // =========================================
+ // IMAGENS
+ // =========================================
+
+ if(tipo === "imagem" || tipo === "image" || tipo === "png" || tipo === "jpg" || tipo === "jpeg"){
+
+  const img = new Image();
+
+  img.alt = midia.titulo || "Imagem";
+
+  const timeoutImagem = setTimeout(() => {
+   avancarComSeguranca("Tempo limite ao carregar imagem");
+  },20000);
+
+  img.onerror = () => {
+
+   clearTimeout(timeoutImagem);
+
+   avancarComSeguranca("Erro ao carregar imagem");
+
+  };
+
+  img.src = url;
+
+  try{
+
+   if(img.decode){
+
+    await img.decode();
+
+   }else{
+
+    await new Promise((resolve,reject) => {
+
+     img.onload = resolve;
+     img.onerror = reject;
+
+    });
+
+   }
+
+   clearTimeout(timeoutImagem);
+
+   if(execucao !== execucaoAtual || finalizada) return;
+
+   conteudo.replaceChildren(img);
+
+   volumeParaImagem();
+
+   prepararProximaMidia();
+
+   carregando = false;
+
+   const duracao = Number(
+    midia.duracao_segundos || DURACAO_PADRAO
+   );
+
+   temporizador = setTimeout(
+    () => avancarComSeguranca("Tempo de exibição concluído",0),
+    Math.max(1,duracao) * 1000
+   );
+
+  }catch(error){
+
+   clearTimeout(timeoutImagem);
+
+   console.error("Falha ao preparar imagem:",midia.titulo,error);
+
+   avancarComSeguranca("Falha na decodificação da imagem");
+
+  }
+
+  return;
+
+ }
+
+
+ // =========================================
+ // VÍDEOS
+ // =========================================
+
+
+ // =========================================
+ if(tipo === "video" || tipo === "vídeo" || tipo === "mp4"){
+
+  volumeParaVideo();
+
+const preparado = midiasEmPrecarregamento.get(url);
+
+const video = (
+    preparado && preparado.tipo === "video"
+)
+    ? preparado.elemento
+    : document.createElement("video");
+
+midiasEmPrecarregamento.delete(url);
+
+video.className = "video-principal";
+video.autoplay = true;
+video.playsInline = true;
+video.preload = "auto";
+video.controls = false;
+video.muted = false;
+video.defaultMuted = false;
+
+
+  video.src = url;
+  video.load();
+
+  // Aguarda identificar as dimensões do vídeo.
+  await new Promise(resolve => {
+
+   if(video.readyState >= 1){
+    resolve();
+    return;
+   }
+
+   video.addEventListener("loadedmetadata",resolve,{once:true});
+   video.addEventListener("error",resolve,{once:true});
+
+  });
+
+  if(execucao !== execucaoAtual || finalizada) return;
+
+  // Verifica se o vídeo é vertical.
+  const vertical = video.videoHeight > video.videoWidth;
+
+  if(vertical){
+
+   const caminhoCenario = escolherCenario();
+
+   const imagemCenario = new Image();
+
+   imagemCenario.onload = () => {
+
+    if(execucao !== execucaoAtual || finalizada) return;
+
+    const cena = document.createElement("div");
+    cena.className = "video-cenario";
+
+    const fundo = document.createElement("img");
+    fundo.className = "video-cenario-fundo";
+    fundo.src = caminhoCenario;
+
+    const expositor = document.createElement("div");
+    expositor.className = "expositor-tela";
+
+    const posicao = detectarExpositorAutomaticamente(imagemCenario);
+
+    if(posicao){
+
+     expositor.style.setProperty("--tela-x",posicao.x + "%");
+     expositor.style.setProperty("--tela-y",posicao.y + "%");
+     expositor.style.setProperty("--tela-w",posicao.w + "%");
+     expositor.style.setProperty("--tela-h",posicao.h + "%");
+
     }
 
-    if(!url){
-        avancarComSeguranca("Mídia sem endereço válido");
-        return;
-    }
+    video.className = "";
+    expositor.appendChild(video);
 
-    // IMAGENS
-    if(midia.tipo === "imagem"){
-        const img = new Image();
-        img.alt = midia.titulo || "Imagem";
+    cena.appendChild(fundo);
+    cena.appendChild(expositor);
 
-        const timeoutImagem = setTimeout(() => {
-            avancarComSeguranca("Tempo limite ao carregar imagem");
-        }, 20000);
+    conteudo.replaceChildren(cena);
 
-        img.onerror = () => {
-            clearTimeout(timeoutImagem);
-            avancarComSeguranca("Erro ao carregar imagem");
-        };
+    video.play().catch(error => {
+     console.warn("Erro ao reproduzir vídeo:",error);
+    });
 
-        img.src = url;
+   };
 
-        try{
-            if(img.decode){
-                await img.decode();
-            }else{
-                await new Promise((resolve, reject) => {
-                    img.onload = resolve;
-                    img.onerror = reject;
-                });
-            }
+   imagemCenario.onerror = () => {
+    avancarComSeguranca("Erro ao carregar cenário");
+   };
 
-            clearTimeout(timeoutImagem);
+   imagemCenario.src = caminhoCenario;
 
-            if(execucao !== execucaoAtual || finalizada) return;
+  }else{
 
-            conteudo.replaceChildren(img);
-            volumeParaImagem();
-            prepararProximaMidia();
+   // Mantém a reprodução original dos vídeos horizontais.
+   video.className = "video-principal";
 
-            carregando = false;
+   const cena = document.createElement("div");
+   cena.className = "video-cena paisagem";
+   cena.appendChild(video);
 
-            const duracao = Number(midia.duracao_segundos || DURACAO_PADRAO);
-            temporizador = setTimeout(
-                () => avancarComSeguranca("Tempo de exibição da imagem concluído", 0),
-                Math.max(1, duracao) * 1000
-            );
+   conteudo.replaceChildren(cena);
 
-        }catch(error){
-            clearTimeout(timeoutImagem);
-            console.error("Falha ao preparar imagem:", midia.titulo, error);
-            avancarComSeguranca("Falha na decodificação da imagem");
-        }
+video.play().then(() => {
+ iniciarTemporizadorVideo();
+}).catch(error => {
+ console.warn("O navegador bloqueou o autoplay com áudio:",error);
+});
 
-        return;
-    }
+  }
 
-    // VÍDEOS
-    if(midia.tipo === "video"){
-        volumeParaVideo();
+  video.addEventListener("ended",() => {
+   avancarComSeguranca("Vídeo concluído",0);
+  },{once:true});
 
-        const video = document.createElement("video");
-        let videoIniciado = false;
-        let ultimoTempo = 0;
-        let ultimaMudanca = Date.now();
+  video.addEventListener("error",() => {
+   avancarComSeguranca("Erro ao carregar vídeo: " + (midia.titulo || url));
+  },{once:true});
 
-        video.autoplay = false;
-        video.muted = false;
-        video.playsInline = true;
-        video.controls = false;
-        video.preload = "auto";
-        video.className = "video-principal";
+  return;
+ }
 
-        video.onended = () => {
-            avancarComSeguranca("Vídeo terminou", 0);
-        };
-
-        video.onerror = () => {
-            console.error("Erro ao carregar vídeo:", midia.titulo, video.error);
-            avancarComSeguranca("Erro de carregamento do vídeo");
-        };
-
-        async function iniciarVideoNaTela(cena){
-            if(execucao !== execucaoAtual || finalizada) return;
-
-            conteudo.replaceChildren(cena);
-
-            try{
-                await video.play();
-
-                if(execucao !== execucaoAtual || finalizada) return;
-
-                carregando = false;
-                ultimoTempo = video.currentTime;
-                ultimaMudanca = Date.now();
-
-                prepararProximaMidia();
-
-                if(monitorVideo) clearInterval(monitorVideo);
-
-                // Detecta vídeo que deixa de avançar por tempo excessivo.
-                monitorVideo = setInterval(() => {
-                    if(execucao !== execucaoAtual || finalizada) return;
-
-                    if(!video.paused && !video.ended){
-                        if(video.currentTime > ultimoTempo + 0.15){
-                            ultimoTempo = video.currentTime;
-                            ultimaMudanca = Date.now();
-                        }else if(Date.now() - ultimaMudanca > 25000){
-                            avancarComSeguranca("Vídeo travado ou sem progresso");
-                        }
-                    }else if(video.paused && !video.ended){
-                        // Se o navegador interromper inesperadamente a reprodução,
-                        // tenta retomá-la antes de abandonar esta mídia.
-                        video.play().catch(() => {
-                            avancarComSeguranca("Não foi possível retomar o vídeo");
-                        });
-                    }
-                }, 5000);
-
-            }catch(error){
-                console.error("Falha na reprodução:", midia.titulo, error);
-                avancarComSeguranca("O navegador não conseguiu iniciar o vídeo");
-            }
-        }
-
-        video.oncanplay = async () => {
-            if(videoIniciado || execucao !== execucaoAtual || finalizada) return;
-
-            videoIniciado = true;
-            prepararProximaMidia();
-
-            const retrato = video.videoHeight > video.videoWidth;
-
-            if(retrato){
-                const caminhoCenario = escolherCenario();
-                const imagemCenario = new Image();
-
-                imagemCenario.onload = async () => {
-                    if(execucao !== execucaoAtual || finalizada) return;
-
-                    const cena = document.createElement("div");
-                    cena.className = "video-cenario";
-
-                    const fundo = document.createElement("img");
-                    fundo.className = "video-cenario-fundo";
-                    fundo.src = caminhoCenario;
-                    fundo.alt = "";
-
-                    const expositor = document.createElement("div");
-                    expositor.className = "expositor-tela";
-
-                    const areaDetectada = detectarExpositorAutomaticamente(imagemCenario);
-
-                    if(areaDetectada){
-                        expositor.style.setProperty("--tela-x", areaDetectada.x + "%");
-                        expositor.style.setProperty("--tela-y", areaDetectada.y + "%");
-                        expositor.style.setProperty("--tela-w", areaDetectada.w + "%");
-                        expositor.style.setProperty("--tela-h", areaDetectada.h + "%");
-                    }else{
-                        console.warn("Utilizando posicionamento manual de segurança.");
-                    }
-
-                    expositor.dataset.cenario = caminhoCenario.split("/").pop();
-                    expositor.appendChild(video);
-                    cena.appendChild(fundo);
-                    cena.appendChild(expositor);
-
-                    await iniciarVideoNaTela(cena);
-                };
-
-                imagemCenario.onerror = async () => {
-                    if(execucao !== execucaoAtual || finalizada) return;
-
-                    console.warn("Cenário não encontrado. Usando fundo espelhado.");
-
-                    const cena = document.createElement("div");
-                    cena.className = "video-cena retrato";
-
-                    const fundo = document.createElement("video");
-                    fundo.className = "video-fundo";
-                    fundo.src = url;
-                    fundo.muted = true;
-                    fundo.defaultMuted = true;
-                    fundo.volume = 0;
-                    fundo.loop = true;
-                    fundo.playsInline = true;
-                    fundo.preload = "auto";
-
-                    cena.appendChild(fundo);
-                    cena.appendChild(video);
-
-                    await iniciarVideoNaTela(cena);
-                    fundo.play().catch(() => {});
-                };
-
-                imagemCenario.src = caminhoCenario;
-
-                // Evita ficar preso esperando indefinidamente pela imagem do cenário.
-                setTimeout(() => {
-                    if(execucao === execucaoAtual && !finalizada &&
-                       !conteudo.querySelector(".video-cenario, .video-cena")){
-                        imagemCenario.onerror();
-                    }
-                }, 10000);
-
-            }else{
-                const cena = document.createElement("div");
-                cena.className = "video-cena paisagem";
-                cena.appendChild(video);
-                await iniciarVideoNaTela(cena);
-            }
-        };
-
-        // Se o vídeo não ficar pronto, não bloqueia a playlist.
-        const timeoutVideo = setTimeout(() => {
-            if(execucao === execucaoAtual && !videoIniciado){
-                avancarComSeguranca("Tempo limite aguardando o vídeo carregar");
-            }
-        }, 30000);
-
-        video.addEventListener("canplay", () => clearTimeout(timeoutVideo), { once: true });
-
-        video.src = url;
-        video.load();
-        return;
-    }
-
-    avancarComSeguranca("Tipo de mídia não reconhecido");
 }
 
+// PRÓXIMA MÍDIA
+// =============================================
+
 function proximaMidia(){
+
  limparTemporizador();
 
  if(!midias.length) return;
@@ -1195,137 +1211,206 @@ function proximaMidia(){
  const proximo = (indiceAtual + 1) % midias.length;
 
  reproduzir(proximo);
+
 }
 
 
+// =============================================
+// INICIAR PLAYER
+// =============================================
 
 async function iniciarPlayer(){
-    if(iniciado) return;
 
-    iniciado = true;
+ if(iniciado) return;
 
-    // ATIVA A TELA CHEIA IMEDIATAMENTE NO CLIQUE
-    const elemento = document.documentElement;
+ iniciado = true;
 
-    if (!document.fullscreenElement) {
-        try {
-            await elemento.requestFullscreen();
-        } catch (error) {
-            console.warn("Erro ao ativar tela cheia:", error);
-        }
-    }
+ const elemento = document.documentElement;
 
-    // Inicia a música ambiente
-    iniciarMusicaAmbiente();
+ if(!document.fullscreenElement){
 
-    const inicio = Date.now();
+  try{
 
-    document.getElementById("iniciar").style.display = "none";
+   await elemento.requestFullscreen();
 
-    mostrarMensagem(
-        "Livraria",
-        "Carregando programação..."
-    );
+  }catch(error){
 
-    await carregarMidias();
+   console.warn("Erro ao ativar tela cheia:",error);
 
-    // Prepara os cenários publicitários.
-    precarregarCenarios();
+  }
 
-    // Prepara a primeira mídia seguinte.
-    if(midias.length > 1){
-    prepararProximaMidia();
+ }
+
+ iniciarMusicaAmbiente();
+
+ const inicio = Date.now();
+
+ document.getElementById("iniciar").style.display = "none";
+
+ mostrarMensagem(
+  "Livraria",
+  "Carregando programação..."
+ );
+
+ await carregarMidias();
+
+ precarregarCenarios();
+
+ if(midias.length > 1){
+  prepararMidia(midias[1]);
+ }
+
+ const tempoDecorrido = Date.now() - inicio;
+
+ const tempoRestante = Math.max(0,5000 - tempoDecorrido);
+
+ await new Promise(resolve => setTimeout(resolve,tempoRestante));
+
+ if(midias.length){
+  reproduzir(0);
+ }
+
 }
 
-    // Mantém a tela de carregamento por pelo menos 5 segundos.
-    const tempoDecorrido = Date.now() - inicio;
-    const tempoRestante = Math.max(0, 5000 - tempoDecorrido);
 
-    await new Promise(resolve => setTimeout(resolve, tempoRestante));
-
-    if(midias.length){
-        reproduzir(0);
-    }
-}
-
+// =============================================
+// ATUALIZAÇÃO AUTOMÁTICA DA PROGRAMAÇÃO
+// =============================================
 
 async function atualizarProgramacao(){
+
  if(!iniciado) return;
 
- const quantidadeAnterior = midias.length;
+ try{
 
-  const {data,error} = await db
-  .from("midias")
-  .select("*")
-  .eq("ativo",true)
-  .order("ordem",{ascending:true,nullsFirst:false})
-  .order("titulo",{ascending:true});
+  const quantidadeAnterior = midias.length;
 
- if(error){
-  console.error(error);
-  return;
- }
+  const resultado = await consultarAPI("listarMidias");
 
- const novasMidias = data || [];
+  let dados = [];
 
- const idAtual = midias[indiceAtual]?.drive_file_id;
+  if(Array.isArray(resultado)){
+   dados = resultado;
+  }else if(Array.isArray(resultado.midias)){
+   dados = resultado.midias;
+  }else if(Array.isArray(resultado.dados)){
+   dados = resultado.dados;
+  }else if(Array.isArray(resultado.data)){
+   dados = resultado.data;
+  }
 
- midias = novasMidias;
+  const novasMidias = dados
+   .filter(m => m.ativo === true || String(m.ativo).toLowerCase() === "true" || String(m.ativo) === "1")
+   .sort((a,b) => {
 
- if(!midias.length){
-  limparTemporizador();
+    const ordemA = Number(a.ordem || 0);
+    const ordemB = Number(b.ordem || 0);
 
-  carregando = false;
+    if(ordemA !== ordemB){
+     return ordemA - ordemB;
+    }
 
-  mostrarMensagem(
-   "Nenhuma mídia ativa",
-   "Aguardando programação."
-  );
+    return String(a.titulo || "").localeCompare(
+     String(b.titulo || ""),
+     "pt-BR"
+    );
 
-  return;
- }
+   });
 
- if(idAtual){
+  const idAtual = midias[indiceAtual]?.drive_file_id ||
+                  midias[indiceAtual]?.id;
 
-  const novoIndice = midias.findIndex(
-   m => m.drive_file_id === idAtual
-  );
+  midias = novasMidias;
 
-  if(novoIndice >= 0){
-
-   indiceAtual = novoIndice;
-
-  }else if(quantidadeAnterior !== midias.length){
+  if(!midias.length){
 
    limparTemporizador();
+
+   execucaoAtual++;
+
    carregando = false;
+
+   mostrarMensagem(
+    "Nenhuma mídia ativa",
+    "Aguardando programação."
+   );
+
+   statusEl.textContent = "Sem mídias";
+
+   return;
+
+  }
+
+  statusEl.textContent = midias.length + " mídias disponíveis";
+
+  if(idAtual){
+
+   const novoIndice = midias.findIndex(m =>
+    (m.drive_file_id || m.id) === idAtual
+   );
+
+   if(novoIndice >= 0){
+
+    indiceAtual = novoIndice;
+
+   }else{
+
+    limparTemporizador();
+
+    execucaoAtual++;
+
+    carregando = false;
+
+    reproduzir(0);
+
+   }
+
+  }else{
+
+   limparTemporizador();
+
+   execucaoAtual++;
+
+   carregando = false;
+
    reproduzir(0);
 
   }
 
- }else{
+ }catch(error){
 
-  limparTemporizador();
-  carregando = false;
-  reproduzir(0);
+  console.error("Erro ao atualizar programação:",error);
+
+  statusEl.textContent = "Falha na atualização";
 
  }
+
 }
 
+
+// Atualiza a programação a cada minuto.
 setInterval(
  atualizarProgramacao,
  INTERVALO_ATUALIZACAO
 );
 
-document.addEventListener("keydown",event=>{
+
+// =============================================
+// TECLADO
+// =============================================
+
+document.addEventListener("keydown",event => {
 
  if(event.key === "Escape") return;
 
  if(event.key.toLowerCase() === "f"){
+
   document.documentElement.requestFullscreen?.();
+
  }
 
 });
+
 </script>
 
 </body>
